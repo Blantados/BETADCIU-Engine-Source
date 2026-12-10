@@ -35,6 +35,11 @@ jobs:
           haxelib run hxpkg setup
           haxelib run hxpkg install --force
 
+          haxelib path hxcpp > $null 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git
+          }
+
           if (Test-Path .haxelib/lime) {
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime
           }
@@ -51,7 +56,6 @@ jobs:
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/ndll
           }
 
-          haxelib path lime
           haxelib run lime rebuild cpp -release
           haxelib list
 
