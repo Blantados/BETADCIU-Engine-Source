@@ -1,10 +1,51 @@
+name: Binaries
+
+on:
+  push:
+    branches:
+      - Psych-Based
+  pull_request:
+    branches:
+      - Psych-Based
+  workflow_dispatch:
+
+env:
+  HAXE_VERSION: 4.3.7
+  HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+
 jobs:
-  build:
-    runs-on: [ubuntu-latest, macos-latest]
+  windows:
+    runs-on: windows-latest
+
     steps:
-      - uses: krdlab/setup-haxe@v1
+      - uses: actions/checkout@v7
         with:
-          haxe-version: 4.0.5
-      - run: |
-          haxe -version
-          haxelib install hxnodejs
+          submodules: true
+
+      - uses: krdlab/setup-haxe@v2.1.0
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Install libs
+        shell: pwsh
+        run: |
+          haxelib setup C:/haxelib
+          haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
+          haxelib run hxpkg setup
+          haxelib run hxpkg install --force
+          cd .haxelib/lime/git
+          git submodule update --init --recursive
+          cd ../../..
+          haxelib run lime rebuild cpp -release
+          haxelib list
+
+      - name: Compile build
+        shell: pwsh
+        run: haxelib run lime build windows -release
+
+      - name: Publish artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: BETADCIU (Windows)
+          path: export/release/windows/bin
+          if-no-files-found: error
