@@ -30,15 +30,20 @@ jobs:
       - name: Install libs
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
+
+          haxelib --global git haxelib https://github.com/FunkinCrew/haxelib.git
+
           haxelib setup C:/haxelib
           haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
           haxelib run hxpkg setup
           haxelib run hxpkg install --force
 
-          haxelib path hxcpp > $null 2>&1
-          if ($LASTEXITCODE -ne 0) {
-            haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git
-          }
+          haxelib remove hxcpp 2>$null
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git
+          Push-Location .haxelib/hxcpp/git/tools/hxcpp
+          haxe compile.hxml
+          Pop-Location
 
           if (Test-Path .haxelib/lime) {
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime
@@ -49,14 +54,13 @@ jobs:
           git -C .haxelib/lime/git submodule update --init --recursive --force
           haxelib dev lime .haxelib/lime/git
 
-          if (Test-Path .haxelib/lime/git/project/obj) {
-            Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/project/obj
-          }
-          if (Test-Path .haxelib/lime/git/ndll) {
-            Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/ndll
-          }
+          haxelib run lime rebuild cpp -64 -release
+          if ($LASTEXITCODE -ne 0) { throw ":spongebob_sad:" }
 
-          haxelib run lime rebuild cpp -release
+          $ndll = Get-ChildItem -Recurse -Filter lime.ndll .haxelib/lime/git/ndll
+          if (-not $ndll) { throw "killing myself today 23:59 /j" }
+          $ndll | Select-Object -ExpandProperty FullName
+
           haxelib list
 
       - name: Compile build
