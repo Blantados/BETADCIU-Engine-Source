@@ -12,6 +12,7 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  LIME_HASH: 6421de16b9dfa4fb55c19f12db65d392a57585c8
 
 jobs:
   windows:
@@ -33,9 +34,24 @@ jobs:
           haxelib git hxpkg https://github.com/ADA-Funni/hxpkg add-hmm-compatibility
           haxelib run hxpkg setup
           haxelib run hxpkg install --force
-          cd .haxelib/lime/git
-          git submodule update --init --recursive
-          cd ../../..
+
+          if (Test-Path .haxelib/lime) {
+            Remove-Item -Recurse -Force -LiteralPath .haxelib/lime
+          }
+          git clone https://github.com/FunkinCrew/lime .haxelib/lime/git
+          git -C .haxelib/lime/git checkout ${{ env.LIME_HASH }}
+          git -C .haxelib/lime/git submodule sync --recursive
+          git -C .haxelib/lime/git submodule update --init --recursive --force
+          haxelib dev lime .haxelib/lime/git
+
+          if (Test-Path .haxelib/lime/git/project/obj) {
+            Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/project/obj
+          }
+          if (Test-Path .haxelib/lime/git/ndll) {
+            Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/ndll
+          }
+
+          haxelib path lime
           haxelib run lime rebuild cpp -release
           haxelib list
 
