@@ -13,6 +13,7 @@ typedef BPMChangeEvent =
 
 class Conductor
 {
+	// TODO: change crochet to crotchet (A.K.A the correct word)
 	public static var bpm(default, set):Float = 100;
 	public static var crochet:Float = ((60 / bpm) * 1000); // beats in milliseconds
 	public static var stepCrochet:Float = crochet / 4; // steps in milliseconds

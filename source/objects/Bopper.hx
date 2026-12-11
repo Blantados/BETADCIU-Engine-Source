@@ -87,33 +87,7 @@ class Bopper extends FunkinSprite
 		this.animation.onFrameChange.add((anim, num, idx) -> onAnimationFrameChange.dispatch(anim, num, idx));
 		this.animation.onLoop.add((anim) -> onAnimationLoop.dispatch(anim));
 	}
-	
-	/**
-	 * initiates the visual sprite for the class
-	 * 
-	 * If the path given is to a texture atlas, it will load a texture atlas
-	 * @param path 
-	 * 
-	 * @return this `Bopper` instance. Useful for chaining
-	 */
-	public function loadAtlas(path:String):Bopper
-	{
-		final isAtlasSprite = Paths.exists(Paths.getPath('images/$path/Animation.json', null, true));
-		if (isAtlasSprite)
-		{
-			frames = FlxAnimateFrames.fromAnimate(Paths.getPath('images/$path', null, true), null, null, null, false, {cacheOnLoad: true});
-		}
-		else
-		{
-			final frames = Paths.getMultiAtlas(path.split(','));
-			if (frames != null)
-			{
-				this.frames = frames;
-			}
-		}
-		return this;
-	}
-		
+			
 	/**
 	 * Ensures a anim exists before playing
 	 * 

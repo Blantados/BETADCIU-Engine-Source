@@ -3,6 +3,8 @@ package states.editors;
 import backend.StageData;
 import backend.PsychCamera;
 import objects.Character;
+import objects.data.CharacterData.AnimationInfo;
+import objects.data.CharacterData.CharacterParser;
 import psychlua.LuaUtils;
 
 import flixel.FlxObject;
@@ -1059,7 +1061,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		oppDropdown = new PsychUIDropDownMenu(objX, objY, characterList, function(sel:Int, selected:String)
 		{
 			if(selected == null || selected.length < 1) return;
-			dad.changeCharacter(selected);
+			dad.loadFile(CharacterParser.fetchInfo(selected));
 			setMetaData('dad', selected);
 			repositionDad();
 		});
@@ -1069,7 +1071,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		gfDropdown = new PsychUIDropDownMenu(objX, objY, characterList, function(sel:Int, selected:String)
 		{
 			if(selected == null || selected.length < 1) return;
-			gf.changeCharacter(selected);
+			gf.loadFile(CharacterParser.fetchInfo(selected));
 			setMetaData('gf', selected);
 			repositionGirlfriend();
 		});
@@ -1079,7 +1081,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		plDropdown = new PsychUIDropDownMenu(objX, objY, characterList, function(sel:Int, selected:String)
 		{
 			if(selected == null || selected.length < 1) return;
-			boyfriend.changeCharacter(selected);
+			boyfriend.loadFile(CharacterParser.fetchInfo(selected));
 			setMetaData('boyfriend', selected);
 			repositionBoyfriend();
 		});
@@ -1263,9 +1265,9 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	{
 		if(stageJson._editorMeta != null)
 		{
-			gf.changeCharacter(stageJson._editorMeta.gf);
-			dad.changeCharacter(stageJson._editorMeta.dad);
-			boyfriend.changeCharacter(stageJson._editorMeta.boyfriend);
+			gf.loadFile(CharacterParser.fetchInfo(stageJson._editorMeta.gf));
+			dad.loadFile(CharacterParser.fetchInfo(stageJson._editorMeta.dad));
+			boyfriend.loadFile(CharacterParser.fetchInfo(stageJson._editorMeta.boyfriend));
 		}
 		repositionGirlfriend();
 		repositionDad();
@@ -1912,7 +1914,7 @@ class StageEditorMetaSprite
 
 	// "animatedSprite" only variables
 	public var firstAnimation:String;
-	public var animations:Array<AnimArray>;
+	public var animations:Array<AnimationInfo>;
 
 	public function new(data:Dynamic, spr:FlxSprite)
 	{
@@ -2068,7 +2070,7 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 		animationLoopCheckBox = new PsychUICheckBox(animationNameInputText.x + 170, animationNameInputText.y - 1, 'Should it Loop?', 100);
 
 		animationDropDown = new PsychUIDropDownMenu(15, animationInputText.y - 55, [''], function(selectedAnimation:Int, pressed:String) {
-			var anim:AnimArray = target.animations[selectedAnimation];
+			var anim:AnimationInfo = target.animations[selectedAnimation];
 			if(anim == null) return;
 
 			animationInputText.text = anim.anim;
@@ -2082,7 +2084,7 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 
 		mainAnimTxt = new FlxText(160, animationDropDown.y - 18, 0, 'Main Anim.: ');
 		var initAnimButton:PsychUIButton = new PsychUIButton(160, animationDropDown.y, 'Main Animation', function() {
-			var anim:AnimArray = target.animations[curAnim];
+			var anim:AnimationInfo = target.animations[curAnim];
 			if(anim == null) return;
 
 			mainAnimTxt.text = 'Main Anim.: ${anim.anim}';
@@ -2127,7 +2129,7 @@ class StageEditorAnimationSubstate extends MusicBeatSubstate {
 					target.animations.remove(anim);
 				}
 
-			var addedAnim:AnimArray = {
+			var addedAnim:AnimationInfo = {
 				anim: animationInputText.text,
 				name: animationNameInputText.text,
 				fps: Math.round(animationFramerate.value),

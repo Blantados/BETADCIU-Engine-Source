@@ -1,6 +1,7 @@
 package objects;
 
 import flixel.graphics.frames.FlxFrame.FlxFrameAngle;
+import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.system.FlxAssets.FlxGraphicAsset;
 
 typedef AtlasSpriteSettings =
@@ -85,6 +86,87 @@ typedef AtlasSpriteSettings =
 
 class FunkinSprite extends FlxAnimate
 {
+    /**
+	 *	Animation offsets
+	 * 
+	 * applied through `playAnim`
+	 */
+	public final animOffsets:Map<String, Array<Float>> = [];
+
+    /**
+	 * Loads frames onto the sprite
+	 * 
+	 * It can load multiple sparrow, packer, and texture atlases simultaneously.
+	 * 
+	 * This is the recommended way to load frames for a bopper
+	 * @param path the image path to the frames. For multiple, split the path with `,` For texture atlas, Provide the path to the folder.
+	 * 
+	 * @return this `Bopper` instance. Useful for chaining
+	 */
+	public function loadAtlas(path:String):FunkinSprite
+	{
+		final splitPath = path.split(',');
+		
+		var framesFound:Array<FlxAtlasFrames> = [];
+		
+		var containsFlxAnimate:Bool = false;
+		
+		for (path in splitPath)
+		{
+			path = path.trim();
+			
+			final isAtlasSprite = Paths.exists(Paths.getPath('images/$path/Animation.json', null, true));
+			if (isAtlasSprite)
+			{
+				var atlas = FlxAnimateFrames.fromAnimate(Paths.getPath('images/$path', null, true), null, null, null, false, {cacheOnLoad: true});
+				if (atlas != null)
+				{
+					// unsure if flxanimate messes with the buffer or not but if it does then drop this
+					if (ClientPrefs.data.cacheOnGPU && atlas.parent.bitmap != null) atlas.parent.bitmap.disposeImage();
+					
+					containsFlxAnimate = true;
+					
+					framesFound.push(atlas);
+				}
+			}
+			else
+			{
+                final atlas = Paths.getMultiAtlas(path.split(','));
+
+                if (atlas != null) framesFound.push(atlas);
+			}
+		}
+		
+		if (framesFound.length != 0)
+		{
+			if (containsFlxAnimate) // a bit hacky workaround.. we cant keep use cached bitmaps in multi collection // look into this later
+			{
+				for (collection in framesFound)
+				{
+					@:privateAccess
+					{
+                        var path = collection.parent.key;
+                        if (path.lastIndexOf('.') > path.lastIndexOf('/')) path = path.substr(0, path.lastIndexOf('.'));
+
+						// if (Paths.tempAtlasFramesCache.exists(path)) Paths.tempAtlasFramesCache.remove(path);
+					}
+					
+					// if (FunkinAssets.cache.currentTrackedGraphics.exists(collection.parent.key))
+					// {
+					// 	FunkinAssets.cache.currentTrackedGraphics.remove(collection.parent.key);
+					// }
+					
+					collection.parent.persist = false;
+                    collection.parent.destroyOnNoUse = false;
+				}
+			}
+			this.frames = FlxAnimateFrames.combineAtlas(framesFound);
+		}
+		
+		return this;
+	}
+
+
     /**
      * Create a new FunkinSprite with an Adobe Animate texture atlas.
      * @param x The starting X position.
@@ -229,28 +311,20 @@ class FunkinSprite extends FlxAnimate
     }
 
     // Offset Stuff
-    public var animOffsets:Map<String, Array<Float>> = new Map<String, Array<Float>>();
-    public var animPlayerOffsets:Map<String, Array<Float>> = new Map<String, Array<Float>>();
-
-    public function addOffset(name:String, x:Float = 0, y:Float = 0)
-    {
+    public function addOffset(name:String, x:Float = 0, y:Float = 0) 
         animOffsets[name] = [x, y];
-    }
-
-    public function addPlayerOffset(name:String, x:Float = 0, y:Float = 0)
-    {
-        animPlayerOffsets[name] = [x, y];
-    }
 
     public inline function getAnimOffset(name:String) {
-        if (animOffsets[name] != null)
+        if (animOffsets[name] != null) 
             return animOffsets[name];
         return [0,0];
     }
 
-    public inline function getAnimPlayerOffset(name:String) {
-        if (animPlayerOffsets[name] != null)
-          return animPlayerOffsets[name];
-        return [0,0];
-    }
+    public function switchOffset(anim1:String, anim2:String)
+	{
+		var old = animOffsets[anim1];
+		animOffsets[anim1] = animOffsets[anim2];
+		animOffsets[anim2] = old;
+	}
+
 }

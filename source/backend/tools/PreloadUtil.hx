@@ -40,8 +40,7 @@ class PreloadUtil
                 PlayState.instance?.startCharacterScripts(char);
                 PlayState.instance?.stopCharacterScripts(char);
 
-                if (dummyChar.missingCharacter) trace('Failed to load character: $char');
-                else loadedArray.push(char);
+                loadedArray.push(char);
 
                 dummyChar.destroy();
                 dummyChar = null;

@@ -165,7 +165,7 @@ class StageData {
 						
 						if(data.type == 'animatedSprite' && data.animations != null)
 						{
-							var anims:Array<objects.Character.AnimArray> = cast data.animations;
+							var anims:Array<objects.data.CharacterData.AnimationInfo> = cast data.animations;
 							for (key => anim in anims)
 							{
 								if(anim.indices == null || anim.indices.length < 1)

@@ -627,6 +627,17 @@ class Paths
 		return currentTrackedSounds.get(file);
 	}
 
+	public static function findFileWithExts(key:String, exts:Array<String>, ?parentFolder:String, checkMods:Bool = true):String
+	{
+		for (ext in exts)
+		{
+			final joined = getPath('$key.$ext', parentFolder, checkMods);
+			if (exists(joined)) return joined;
+		}
+		
+		return getPath(key, parentFolder, checkMods); // assuming u mightve added a ext already
+	}
+
 	#if MODS_ALLOWED
 	inline static public function mods(key:String = '')
 		return 'mods/' + key;

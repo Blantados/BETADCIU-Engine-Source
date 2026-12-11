@@ -108,7 +108,7 @@ class StageErect extends BaseStage
 
 		if (character != null) {
 			if(character.isPlayer) setShaderVals(colorShader, -23, 12, 7, 0);
-			else if(character.isSpeakerChar) setShaderVals(colorShader, -30, -9, -4, 0);
+			else if(character == PlayState.instance?.gf) setShaderVals(colorShader, -30, -9, -4, 0);
 			else setShaderVals(colorShader, -33, -32, -23, 0);
 		}
 

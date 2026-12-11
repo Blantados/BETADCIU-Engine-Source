@@ -442,17 +442,14 @@ class PlayState extends MusicBeatState
 			if (stageData.hide_girlfriend) SONG.gfVersion = 'emptygf'; // quick change to prevent the null gf bug
 			gf = new Character(0, 0, SONG.gfVersion);
 			gfOldChar = SONG.gfVersion;
-			gf.charName = "gf";
 			startCharacterPos(gf);
 			//gf.scrollFactor.set(0.95, 0.95);
 		// }
 
 		dad = new Character(0, 0, SONG.player2);
-		dad.charName = "dad";
 		startCharacterPos(dad, true);
 
 		boyfriend = new Character(0, 0, SONG.player1, true);
-		boyfriend.charName = "boyfriend";
 		startCharacterPos(boyfriend);
 		
 		addStage(false, true);
@@ -481,7 +478,7 @@ class PlayState extends MusicBeatState
 			camPos.y += gf.getGraphicMidpoint().y + gf.cameraPosition[1];
 		}
 
-		if(dad.curCharacter.startsWith('gf') || dad.curCharacter.endsWith('speaker') || dad.isSpeakerChar) {
+		if(dad.curCharacter.startsWith('gf') || dad.curCharacter.endsWith('speaker')) {
 			dad.setPosition(GF_X, GF_Y);
 			if(gf != null)
 				gf.visible = false;
@@ -492,10 +489,6 @@ class PlayState extends MusicBeatState
 		if(gf != null) startCharacterScripts(gf.curCharacter);
 		startCharacterScripts(dad.curCharacter);
 		startCharacterScripts(boyfriend.curCharacter);
-
-		if(gf != null) nameScriptsCharacter("characters/" + gf.curCharacter, gf.charName);
-		nameScriptsCharacter("characters/" + dad.curCharacter, dad.charName);
-		nameScriptsCharacter("characters/" + boyfriend.curCharacter, boyfriend.charName);
 		#end
 
 		uiGroup = new FlxSpriteGroup();
@@ -955,7 +948,7 @@ class PlayState extends MusicBeatState
 		} else if (char == dad){
 			char.setPosition(DAD_X + dad.positionArray[0], DAD_Y + dad.positionArray[1]);
 
-			if(dad.curCharacter.startsWith('gf') || dad.curCharacter.endsWith('speaker') || dad.isSpeakerChar) {
+			if(dad.curCharacter.startsWith('gf') || dad.curCharacter.endsWith('speaker')) {
 				dad.setPosition(GF_X + dad.positionArray[0], GF_Y + dad.positionArray[1]);
 				if(gf != null)
 					gf.visible = false;
@@ -2538,20 +2531,20 @@ class PlayState extends MusicBeatState
 				if(flValue2 == null || flValue2 <= 0) flValue2 = 0.6;
 
 				if(value != 0) {
-					if(dad.curCharacter.startsWith('gf') || dad.curCharacter.endsWith('speaker') || dad.isSpeakerChar) { //Tutorial GF is actually Dad! The GF is an imposter!! ding ding ding ding ding ding ding, dindinding, end my suffering
+					if(dad.curCharacter.startsWith('gf') || dad.curCharacter.endsWith('speaker')) { //Tutorial GF is actually Dad! The GF is an imposter!! ding ding ding ding ding ding ding, dindinding, end my suffering
 						dad.playAnim('cheer', true);
 						dad.specialAnim = true;
-						dad.heyTimer = flValue2;
+						dad.animTimer = flValue2;
 					} else if (gf != null) {
 						gf.playAnim('cheer', true);
 						gf.specialAnim = true;
-						gf.heyTimer = flValue2;
+						gf.animTimer = flValue2;
 					}
 				}
 				if(value != 1) {
 					boyfriend.playAnim('hey', true);
 					boyfriend.specialAnim = true;
-					boyfriend.heyTimer = flValue2;
+					boyfriend.animTimer = flValue2;
 				}
 
 			case 'Set GF Speed':
@@ -3131,6 +3124,7 @@ class PlayState extends MusicBeatState
 		FlxTween.cancelTweensOf(rating);
 		rating.velocity.set(0, 0);
 		rating.acceleration.set(0, 0);
+		rating.color = FlxColor.WHITE;
 		rating.loadGraphic(Paths.image(uiFolder + daRating.image + uiPostfix));
 		rating.screenCenter();
 		rating.x = placement - 40;
@@ -3156,6 +3150,7 @@ class PlayState extends MusicBeatState
 		comboSpr.revive();
 		comboSpr.velocity.set(0, 0);
 		comboSpr.acceleration.set(0, 0);
+		comboSpr.color = FlxColor.WHITE;
 		if (showCombo) comboSpr.loadGraphic(Paths.image(uiFolder + 'combo' + uiPostfix)); // don't render if we don't need it	
 		comboSpr.screenCenter();
 		comboSpr.x = placement;
@@ -3228,6 +3223,7 @@ class PlayState extends MusicBeatState
 			numScore.revive();
 			numScore.velocity.set(0, 0);
 			numScore.acceleration.set(0, 0);
+			numScore.color = FlxColor.WHITE;
 			numScore.loadGraphic(Paths.image(uiFolder + 'num' + Std.parseInt(separatedScore.charAt(i)) + uiPostfix));
 			numScore.screenCenter();
 			numScore.x = placement + (43 * daLoop) - 90 + ClientPrefs.data.comboOffset[2];
@@ -3694,7 +3690,7 @@ class PlayState extends MusicBeatState
 						if (char.animation.exists(entry.animCheck)) {
 							char.playAnim(entry.animCheck, true);
 							char.specialAnim = true;
-							char.heyTimer = 0.6;
+							char.animTimer = 0.6;
 						}
 					}
 				}
@@ -3992,56 +3988,6 @@ class PlayState extends MusicBeatState
 				}
 			}
 
-		}
-		return false;
-	}
-
-	public function nameScriptsCharacter(file:String, ?name:String = "")
-	{
-		nameLuaCharacter(file, name);
-		nameHScriptCharacter(file, name);
-	}
-
-	public function nameLuaCharacter(luaFile:String, ?name:String = "")
-	{
-		#if MODS_ALLOWED
-		var luaToLoad:String = Paths.modFolders(luaFile);
-		if(!FileSystem.exists(luaToLoad))
-			luaToLoad = Paths.getSharedPath(luaFile);
-
-		if(FileSystem.exists(luaToLoad))
-		#elseif sys
-		var luaToLoad:String = Paths.getSharedPath(luaFile);
-		if(OpenFlAssets.exists(luaToLoad))
-		#end
-		{
-			for (script in luaArray) {
-				if (script.scriptName == luaToLoad) {
-					script.set("charNameScript", name);
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	public function nameHScriptCharacter(scriptFile:String, ?name:String = "")
-	{
-		#if MODS_ALLOWED
-		var scriptToLoad:String = Paths.modFolders(scriptFile);
-		if(!FileSystem.exists(scriptToLoad))
-			scriptToLoad = Paths.getSharedPath(scriptFile);
-		#else
-		var scriptToLoad:String = Paths.getSharedPath(scriptFile);
-		#end
-
-		if(FileSystem.exists(scriptToLoad))
-		{
-			if (Iris.instances.exists(scriptToLoad)){
-				var script:HScript = cast (Iris.instances.get(scriptToLoad), HScript);
-				script.set("charNameScript", name);
-				return true;
-			};
 		}
 		return false;
 	}

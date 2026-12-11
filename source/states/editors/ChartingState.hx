@@ -28,6 +28,8 @@ import backend.StageData;
 import backend.Highscore;
 import backend.Difficulty;
 
+import objects.data.CharacterData.CharacterParser;
+import objects.data.CharacterData.CharacterInfo;
 import objects.Character;
 import objects.HealthIcon;
 import objects.Note;
@@ -2378,7 +2380,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		for (i in 1...GRID_PLAYERS+1)
 		{
 			//trace('adding iconP$i');
-			var data:CharacterFile = loadCharacterFile(Reflect.field(PlayState.SONG, 'player$i'));
+			var data:CharacterInfo = loadCharacterFile(Reflect.field(PlayState.SONG, 'player$i'));
 			Reflect.setField(characterData, 'iconP$i', data != null && data.healthicon != null ? data.healthicon : 'face');
 			Reflect.setField(characterData, 'vocalsP$i', data != null && data.vocals_file != null ? data.vocals_file : '');
 		}
@@ -5084,7 +5086,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		return fileList;
 	}
 
-	function loadCharacterFile(char:String):CharacterFile
+	function loadCharacterFile(char:String):CharacterInfo
 	{
 		if(char != null)
 		{

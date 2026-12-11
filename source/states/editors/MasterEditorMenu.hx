@@ -118,8 +118,7 @@ class MasterEditorMenu extends MusicBeatState
 				case 'Chart Editor'://felt it would be cool maybe
 					LoadingState.loadAndSwitchState(new ChartingState(), false);
 				case 'Character Editor':
-					if (FlxG.keys.pressed.SHIFT) LoadingState.loadAndSwitchState(new states.editors.CharacterEditorStateWIP(Character.DEFAULT_CHARACTER, false));
-					else LoadingState.loadAndSwitchState(new states.editors.CharacterEditorState(Character.DEFAULT_CHARACTER, false));
+					LoadingState.loadAndSwitchState(new states.editors.CharacterEditorState(Character.DEFAULT_CHARACTER, false));
 				case 'Stage Editor':
 					LoadingState.loadAndSwitchState(new StageEditorState());
 				case 'Week Editor':

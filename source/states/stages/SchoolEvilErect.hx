@@ -325,7 +325,7 @@ class SchoolEvilErect extends BaseStage
 			rim.angle = 180;
 		    rim.distance = 3;
 		}
-		else if (character.isSpeakerChar)
+		else if (character == PlayState.instance?.gf)
 		{
 			rim.angle = 180;
 			rim.distance = 3;

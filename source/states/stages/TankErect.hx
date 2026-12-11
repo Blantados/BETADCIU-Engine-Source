@@ -71,7 +71,7 @@ class TankErect extends BaseStage
 		{
 			charRim.angle = 90;
 		}
-		else if (character.isSpeakerChar)
+		else if (character == PlayState.instance?.gf)
 		{
 			charRim.angle = 90;
 			charRim.maskThreshold = 0.4;

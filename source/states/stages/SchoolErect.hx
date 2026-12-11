@@ -147,7 +147,7 @@ class SchoolErect extends BaseStage
 
 			rim.maskThreshold = 1;
 		}
-		else if (character.isSpeakerChar)
+		else if (character == PlayState.instance?.gf)
 		{
 			rim.setAdjustColor(-42, -10, 5, -25);
 			rim.angle = 90;

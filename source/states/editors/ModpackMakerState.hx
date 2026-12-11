@@ -15,7 +15,7 @@ import psychlua.FunkinLua;
 import psychlua.DebugLuaText;
 
 import objects.Character;
-import objects.Character.CharacterFile;
+import objects.data.CharacterData.CharacterInfo;
 import backend.Song.SwagSong;
 import backend.StageData.StageFile;
 
@@ -377,7 +377,7 @@ class ModpackMakerState extends MusicBeatState {
 
 
 
-    private function loadCharacterFile(characterId:String):CharacterFile {
+    private function loadCharacterFile(characterId:String):CharacterInfo {
         var path = Paths.getPath('images/characters/jsons/' + characterId + '.json', TEXT);
         #if MODS_ALLOWED
         if (FileSystem.exists(Paths.modFolders('characters/' + characterId + '.json')) || Assets.exists(Paths.modFolders('characters/' + characterId + '.json')))
@@ -684,7 +684,7 @@ class ModpackMakerState extends MusicBeatState {
 		}
     }
 
-    private function copyCharacterImages(json:CharacterFile):Void {
+    private function copyCharacterImages(json:CharacterInfo):Void {
         for (folderName in ["characters", "icons"]) {
             var basePath = Paths.modFolders(swagDirectory + "/images/");
             var modpackPath = Paths.modFolders(modpackNameInput.text + "/images/");
@@ -710,7 +710,7 @@ class ModpackMakerState extends MusicBeatState {
 			if (file == name + ".json" || file == name + ".lua" || file == name + ".hx") {
 				if (file.endsWith(".json")) {
 					var rawJson = FileSystem.exists(charFolder + file) ? File.getContent(charFolder + file) : Assets.getText(charFolder + file);
-					var json:CharacterFile = cast Json.parse(rawJson);
+					var json:CharacterInfo = cast Json.parse(rawJson);
 					copyCharacterImages(json);
 				}
 				if (file.endsWith(".lua")) {

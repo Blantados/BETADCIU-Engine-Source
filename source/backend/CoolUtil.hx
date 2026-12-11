@@ -4,9 +4,15 @@ import openfl.utils.Assets;
 import lime.utils.Assets as LimeAssets;
 import lime.media.AudioBuffer;
 import haxe.io.Bytes;
+import flixel.animation.FlxAnimationController;
 
 import haxe.macro.Expr;
 import haxe.macro.Context;
+
+import objects.data.CharacterData.CharacterInfo;
+
+import haxe.Json;
+
 
 class CoolUtil
 {
@@ -147,6 +153,29 @@ class CoolUtil
 		return dumbArray;
 	}
 
+	/**
+	 * Swaps two animations on an animation controller.
+	 * @param animation Animation controller
+	 * @param anim1 First animation
+	 * @param anim2 Second animation
+	 */
+	public static function swapAnims(animation:FlxAnimationController, anim1:String, anim2:String) @:privateAccess {
+		var flxAnim1 = animation.getByName(anim1);
+		animation._animations.remove(anim1);
+
+		var flxAnim2 = animation.getByName(anim2);
+		animation._animations.remove(anim2);
+
+		if (flxAnim1 != null) {
+			flxAnim1.name = anim2;
+			animation._animations.set(anim2, flxAnim1);
+		}
+		if (flxAnim2 != null) {
+			flxAnim2.name = anim1;
+			animation._animations.set(anim1, flxAnim2);
+		}
+	}
+
 	inline public static function browserLoad(site:String) {
 		#if linux
 		Sys.command('/usr/bin/xdg-open', [site]);
@@ -245,6 +274,27 @@ class CoolUtil
 
         return (Std.int(alpha) << 24) | (Std.int(red) << 16) | (Std.int(green) << 8) | Std.int(blue);
     }
+
+	public static function getCharacterFile(character:String):CharacterInfo {
+		var characterPath:String = 'images/characters/jsons/' + character;
+		var path:String = Paths.json(characterPath);
+
+		#if MODS_ALLOWED
+		if (FileSystem.exists(Paths.modFolders('characters/'+character+'.json')) || Assets.exists(Paths.modFolders('characters/'+character+'.json'))) {
+			path = Paths.modFolders('characters/'+character+'.json');
+		}
+		#end
+	
+		if (!FileSystem.exists(path) && !Assets.exists(path)) {
+			trace('oh no missingno. Character '+character+" not found.");
+			path = Paths.json('images/characters/jsons/' + objects.Character.DEFAULT_CHARACTER);
+			character = objects.Character.DEFAULT_CHARACTER;
+		}
+
+		var json:CharacterInfo = cast Json.parse(FileSystem.exists(path) ? File.getContent(path) : Assets.getText(path));
+
+		return json;
+	}
 
 	// Just in case this would have a use anywhere else
 	public static function returnSampleLevelAtTime(buffer:AudioBuffer, curTime:Float = 0){

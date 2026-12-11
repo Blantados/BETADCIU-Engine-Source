@@ -10,6 +10,9 @@ import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 import openfl.utils.Assets;
 
+import objects.data.CharacterData.CharacterParser;
+import objects.data.CharacterData.AnimationInfo;
+import objects.data.CharacterData.CharacterInfo;
 import objects.Character;
 import objects.HealthIcon;
 import objects.Bar;
@@ -247,7 +250,6 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			if(check_player != null) check_player.checked = character.isPlayer;
 		}
 		character.debugMode = true;
-		character.missingCharacter = false;
 
 		if(pos > -1) insert(pos, character);
 		else add(character);
@@ -391,7 +393,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		var templateCharacter:PsychUIButton = new PsychUIButton(140, 50, "Load Template", function()
 		{
-			final _template:CharacterFile =
+			final _template:CharacterInfo =
 			{
 				animations: [
 					newAnim('idle', 'BF idle dance'),
@@ -407,16 +409,18 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 				sing_duration: 4,
 				scale: 1,
 				healthbar_colors: [161, 161, 161],
-				camera_position: [0, 0],
-				player_camera_position: [0, 0],
+				healthbar_colour: FlxColor.GRAY,
 				position: [0, 0],
 				player_position: [0, 0],
+				camera_position: [0, 0],
+				player_camera_position: [0, 0],
 				is_player_char: false,
-				vocals_file: null
+				dance_every: 2,
+				scalableOffsets: true,
+				vocals_file: ""
 			};
 
-			character.loadCharacterFile(_template);
-			character.missingCharacter = false;
+			character.loadFile(_template);
 			character.color = FlxColor.WHITE;
 			character.alpha = 1;
 			reloadAnimList();
@@ -482,7 +486,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		animationLoopCheckBox = new PsychUICheckBox(animationNameInputText.x + 170, animationNameInputText.y - 1, "Should it Loop?", 100);
 
 		animationDropDown = new PsychUIDropDownMenu(15, animationInputText.y - 55, [''], function(selectedAnimation:Int, pressed:String) {
-			var anim:AnimArray = character.animationsArray[selectedAnimation];
+			var anim:AnimationInfo = character.animationsArray[selectedAnimation];
 			animationInputText.text = anim.anim;
 			animationNameInputText.text = anim.name;
 			animationLoopCheckBox.checked = anim.loop;
@@ -548,7 +552,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 					character.animationsArray.remove(anim);
 				}
 
-			var addedAnim:AnimArray = newAnim(animationInputText.text, animationNameInputText.text);
+			var addedAnim:AnimationInfo = newAnim(animationInputText.text, animationNameInputText.text);
 			addedAnim.fps = Math.round(animationFramerate.value);
 			addedAnim.loop = animationLoopCheckBox.checked;
 			addedAnim.indices = indices;
@@ -565,7 +569,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 		var removeButton:PsychUIButton = new PsychUIButton(180, animationIndicesInputText.y + 60, "Remove", function() {
 			var animToFind:String = animationInputText.text;
-			var foundAnim:AnimArray = null;
+			var foundAnim:AnimationInfo = null;
 
 			for (anim in character.animationsArray) 
 				if (anim.anim == animToFind) {
@@ -886,7 +890,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 	function reloadCharacterImage()
 	{
 		var lastAnim:String = character.getAnimationName();
-		var anims:Array<AnimArray> = character.animationsArray.copy();
+		var anims:Array<AnimationInfo> = character.animationsArray.copy();
 
 		character.isAnimateAtlas = false;
 		character.color = FlxColor.WHITE;
@@ -1371,7 +1375,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			character.addOffset(anim, 0, 0);
 	}
 
-	inline function newAnim(anim:String, name:String):AnimArray
+	inline function newAnim(anim:String, name:String):AnimationInfo
 	{
 		return {
 			offsets: [0, 0],

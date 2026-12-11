@@ -12,58 +12,15 @@ import haxe.Json;
 import backend.Song;
 import states.stages.objects.TankmenBG;
 import objects.Bopper;
+import objects.data.CharacterData.CharacterParser;
+import objects.data.CharacterData.AnimationInfo;
+import objects.data.CharacterData.CharacterInfo;
 
 import flixel.graphics.frames.FlxFrame.FlxFrameAngle;
 
-typedef CharacterFile = {
-	var animations:Array<AnimArray>;
-	var image:String;
-	var scale:Float;
-	var sing_duration:Float;
-	var healthicon:String;
-
-	var position:Array<Float>;
-	@:optional var player_position:Array<Float>; // New preferred field
-	@:optional var playerposition:Array<Float>;  // Legacy fallback
-	var camera_position:Array<Float>;
-	var player_camera_position:Array<Float>;
-
-	var flip_x:Bool;
-	var no_antialiasing:Bool;
-	var healthbar_colors:Array<Int>;
-	var vocals_file:String;
-	@:optional var noteSkin:String;
-	@:optional var reverseFlip:Bool; // flipping for opponents!
-	@:optional var is_player_char:Bool; // New preferred field
-	@:optional var isPlayerChar:Bool;  // Legacy fallback
-	@:optional var isCharSpeaker:Bool;
-	
-	@:optional var _editor_isPlayer:Null<Bool>;
-
-	// stuff from nmv
-	@:optional var scalableOffsets:Null<Bool>;
-	@:optional var vSliceSustains:Null<Bool>;
-}
-
-typedef AnimArray = {
-	var anim:String;
-	var name:String;
-	var fps:Int;
-	var loop:Bool;
-	var indices:Array<Int>;
-	var offsets:Array<Float>;
-	var playerOffsets:Array<Float>;
-}
-
 class Character extends Bopper
 {
-	/**
-	 * In case a character is missing, it will use this on its place
-	**/
 	public static final DEFAULT_CHARACTER:String = 'bf';
-
-	public var debugMode:Bool = false;
-	public var extraData:Map<String, Dynamic> = new Map<String, Dynamic>();
 
 	/**
 	 * is the player character
@@ -71,26 +28,15 @@ class Character extends Bopper
 	 * changes some things like flipping them
 	**/
 	public var isPlayer:Bool = false;
-	public var isPsychPlayer:Null<Bool>;
-	public var reverseFlipping:Null<Bool>;
-
-	/**
-	 * is the speaker character
-	 * 
-	 * makes the character act like a "gf" character
-	**/
-	public var isSpeakerChar:Bool = false;
 
 	/**
 	 * Character's json name
 	**/
 	public var curCharacter:String = DEFAULT_CHARACTER;
-	public var pastCharacter:String = DEFAULT_CHARACTER;
 
-	public var charName:String = DEFAULT_CHARACTER; // believe me... this is useful asf
 	public var holdTimer:Float = 0;
-	public var heyTimer:Float = 0;
-	
+
+	public var animTimer:Float = 0;
 	public var specialAnim:Bool = false;
 	public var stunned:Bool = false;
 
@@ -99,6 +45,9 @@ class Character extends Bopper
 	**/
 	public var singDuration:Float = 4;
 
+	public var animSuffix:String = '';
+	public var animSuffixExclusions = ['idle', 'danceLeft', 'danceRight', 'miss'];
+
 	/**
 	 * if true, character uses `danceLeft` and `danceRight` instead of `idle`
 	**/
@@ -106,20 +55,17 @@ class Character extends Bopper
 
 	public var skipDance:Bool = false; // prevents a character from "dancing"
 
-	public var stopIdle:Bool = false; // prevents a character from "dancing" -- legacy variable, prefer to use skipDance
-
 	/**
-	 *  Makes the character sing (if the character is on PlayState's modchartCharacters map)
+	 * if an idle animation goes over a certain amount of frames, it wont play every couple of beats. set this to `true` to force the idle to play even if the animation isnt' complete
 	**/
-	public var playSingAnim:Bool = false; 
+	public var forceDance:Bool = false;
 
 	/**
 	 * The characters health icon
 	**/
 	public var healthIcon:String = 'face';
 
-	public var animationsArray:Array<AnimArray> = [];
-	public var animationNotes:Array<Dynamic> = [];
+	public var animations:Array<AnimationInfo> = [];
 
 	/**
 	 * Character offsets defined by the json
@@ -135,28 +81,53 @@ class Character extends Bopper
 
 	// Used on Character Editor
 	public var flippedAnims:Bool = false;
+	public var editorIsPlayer:Null<Bool> = null;
 	public var imageFile:String = '';
 	public var jsonScale:Float = 1;
+
 	public var noAntialiasing:Bool = false;
 	public var originalFlipX:Bool = false;
-	public var editorIsPlayer:Null<Bool> = null;
+
+	/**
+	 * disables some functionality for use out of play
+	 * 
+	 * used in the Character editor
+	 */
+	public var debugMode:Bool = false;
 
 	/**
 	 * The Characters health bar colours stored as `[r,g,b]`
 	**/
 	public var healthColorArray:Array<Int> = [255, 0, 0];
-	public var iconColor:String;
+	public var healthColour:Int = FlxColor.RED;
+	public var iconColor:String = "FFFF0000";
+
+	/**
+	 * Map meant to be used in scripting to add variables directly to the character
+	 * 
+	 * Example: boyfried.extra.set("pastCharacter", "boyfriend")
+	 */
+	public var extra:Map<String, Dynamic> = new Map<String, Dynamic>();
+
+	/**
+	 * Character's json file but stored in a variable
+	 **/
+	public var jsonFile:CharacterInfo;
+
+	public var isPsychPlayer:Null<Bool>;
+	public var reverseFlipping:Null<Bool>;
+	
+	/**
+	 *  Makes the character sing (if the character is on PlayState's modchartCharacters map)
+	**/
+	public var playSingAnim:Bool = false; 
+
+	public var animationNotes:Array<Dynamic> = []; // might nuke this later
 
 	/**
 	 *	If enabled, the character's singing animation will stop at the last frame while holding a sustain note
 	**/
 	public var vSliceSustains = false;
-
-	/**
-	 *	missing character
-	**/
-	public var missingCharacter:Bool = false;
-	public var missingText:FlxText;
 
 	/**
 	 *	Misses for characters that doesn't have miss in their sprites 
@@ -174,15 +145,21 @@ class Character extends Bopper
 	**/
 	public var noteSkin:String = '';
 
+	/**
+	 *	Animation offsets
+	 * 
+	 * applied through `playAnim` if "allowFlipping == true" -- tho i haven't renamed the variable to allowFlipping yet
+	 */
+	public final animPlayerOffsets:Map<String, Array<Float>> = new Map<String, Array<Float>>(); // moving this out of the FunkinSprite because its only used here
+
 	public function new(x:Float, y:Float, ?character:String = 'bf', ?isPlayer:Bool = false)
 	{
 		super(x, y);
 
-		animOffsets = new Map<String, Array<Float>>();
-		animPlayerOffsets = new Map<String, Array<Float>>();
-		iconColor = isPlayer ? 'FF66FF33' : 'FFFF0000';
+		this.curCharacter = character;
 		this.isPlayer = isPlayer;
-		changeCharacter(character);
+
+		loadFile(CharacterParser.fetchInfo(curCharacter));
 		
 		switch(curCharacter)
 		{
@@ -195,182 +172,94 @@ class Character extends Bopper
 		}
 	}
 
-	public function changeCharacter(character:String) {
-		animationsArray = [];
+	public function loadFile(json:CharacterInfo) {
 		animOffsets.clear();
 		animPlayerOffsets.clear();
-		curCharacter = character;
-		pastCharacter = character;
-		isPsychPlayer = false;
-		reverseFlipping = false;
-
-		curColor = 0xFFFFFFFF;
-
-		var characterPath:String = 'characters/$character.json';
-
-		var path:String = Paths.getPath(characterPath, TEXT);
-		#if MODS_ALLOWED
-		if (!FileSystem.exists(path))
-		#else
-		if (!Assets.exists(path))
-		#end
-		{
-			path = Paths.getSharedPath('characters/' + DEFAULT_CHARACTER + '.json'); //If a character couldn't be found, change him to BF just to prevent a crash
-			if (!character.startsWith('bf-')) { // if the name starts with "bf" and cannot load the json, assume its a bf re-skin and loads the regular bf.
-				missingCharacter = true;
-				missingText = new FlxText(0, 0, 300, 'ERROR:\n$character.json', 16);
-				missingText.alignment = CENTER;
-			}
-		}
-
-		try
-		{
-			#if MODS_ALLOWED
-			loadCharacterFile(Json.parse(File.getContent(path)));
-			#else
-			loadCharacterFile(Json.parse(Assets.getText(path)));
-			#end
-		}
-		catch(e:Dynamic)
-		{
-			trace('Error loading character file of "$character": $e');
-		}
-
-		stopIdle = skipDance = specialAnim = stunned = false;
-
-		hasMissAnimations = hasAnimation('singLEFTmiss') || hasAnimation('singDOWNmiss') || hasAnimation('singUPmiss') || hasAnimation('singRIGHTmiss');
-		recalculateDanceIdle();
-		dance();
-	}
-
-	public static function getCharacterFile(character:String):CharacterFile{
-		var characterPath:String = 'images/characters/jsons/' + character;
-		var path:String = Paths.json(characterPath);
-
-		#if MODS_ALLOWED
-		if (FileSystem.exists(Paths.modFolders('characters/'+character+'.json')) || Assets.exists(Paths.modFolders('characters/'+character+'.json'))) {
-			path = Paths.modFolders('characters/'+character+'.json');
-		}
-		#end
-	
-		if (!FileSystem.exists(path) && !Assets.exists(path))
-		{
-			trace('oh no missingno. Character '+character+" not found.");
-			path = Paths.json('images/characters/jsons/' + DEFAULT_CHARACTER); //If a character couldn't be found, change to bf just to prevent a crash
-			character = DEFAULT_CHARACTER;
-		}
-
-		var rawJson:Dynamic;
-
-		rawJson = FileSystem.exists(path) ? File.getContent(path) : Assets.getText(path);
-		
-		var json:CharacterFile = cast Json.parse(rawJson);
-
-		return json;
-	}
-
-	public function loadCharacterFile(json:Dynamic)
-	{
-		isAnimateAtlas = false;
-
-		isPsychPlayer = json.is_player_char ?? json.isPlayerChar ?? false;
-		reverseFlipping = json.reverseFlip ?? false;
-		isSpeakerChar = json.isCharSpeaker ?? false;
-
-		vSliceSustains = json.vSliceSustains ?? false;
-		scalableOffsets = json.scalableOffsets ?? false;
-
-		var animToFind:String = Paths.getPath('images/' + json.image + '/Animation.json', TEXT);
-		isAnimateAtlas = (Paths.exists(animToFind));
-
 		scale.set(1, 1);
-		updateHitbox();
+		this.flippedAnims = false;
 
-		if(!isAnimateAtlas)
-		{
-			frames = Paths.getMultiAtlas(json.image.split(','));
-		}
-		else
-		{
-			try
-			{
-				frames = Paths.getAnimateAtlas(json.image);
-			}
-			catch(e:haxe.Exception)
-			{
-				FlxG.log.warn('Could not load atlas ${json.image}: $e');
-				trace(e.stack);
-			}
-		}
+		this.jsonFile = json;
 
-		imageFile = json.image;
-		jsonScale = json.scale > 0 ? json.scale : 1; // context: https://prnt.sc/4ulDTwEzHh20
+		this.isPsychPlayer = json.is_player_char ?? Reflect.field(json, "isPlayerChar") ?? false;
+		this.jsonScale = (json.scale > 0 ? json.scale : 1);
+
+		final playerPosition = json.player_position ?? Reflect.field(json, "playerposition") ?? null;
+
+		// TODO: make the game actually use the player ones instead of overwriting the opponent ones
+		this.positionArray = ((!debugMode && isPlayer && !isPsychPlayer && playerPosition != null) ? playerPosition : json.position);
+		this.cameraPosition = (isPlayer && !isPsychPlayer && json.player_camera_position != null ? json.player_camera_position : json.camera_position);
+		
+		this.playerPositionArray = json.player_position ?? json.position;
+		this.playerCameraPosition = json.player_camera_position ?? json.camera_position;
+
+		this.reverseFlipping = json.reverseFlip ?? false;
+
+		this.healthIcon = json.healthicon;
+		this.vSliceSustains = json.vslice_sustains;
+		this.singDuration = json.sing_duration;
+		this.noAntialiasing = json.no_antialiasing;
+
+		this.flipX = !!json.flip_x;
+		this.originalFlipX = (json.flip_x == true);
+		this.imageFile = json.image;
+
+		this.antialiasing = !noAntialiasing && ClientPrefs.data.antialiasing;
+
+		this.danceEveryNumBeats = json.dance_every ?? 2;
+
+		this.scalableOffsets = json.scalableOffsets ?? false;
+
+		this.editorIsPlayer = json._editor_isPlayer;
+
+		loadAtlas(imageFile);
+
 		if (jsonScale != 1) {
 			scale.set(jsonScale, jsonScale);
 			updateHitbox();
 		}
 
-		// positioning
-		var playerPosition = json.player_position ?? json.playerposition ?? null;
+		if (json.healthbar_colors != null && json.healthbar_colors.length > 2) {
+			this.healthColorArray = json.healthbar_colors;
+			this.healthColour = FlxColor.fromRGB(json.healthbar_colors[0], json.healthbar_colors[1], json.healthbar_colors[2]);
+		} else {
+			final colour:FlxColor = json.healthbar_colour;
+			this.healthColour = colour;
+			this.healthColorArray = [colour.red, colour.green, colour.blue];
+			
+		}
 
-		positionArray = ((!debugMode && isPlayer && !isPsychPlayer && playerPosition != null) ? playerPosition : json.position);
-		playerPositionArray = playerPosition ?? json.position;
-		cameraPosition = (isPlayer && !isPsychPlayer && json.player_camera_position != null ? json.player_camera_position : json.camera_position);
-		playerCameraPosition = json.player_camera_position ?? json.camera_position;
+		this.iconColor = FlxColor.fromRGB(healthColorArray[0], healthColorArray[1], healthColorArray[2]).toHexString().substring(2);
 
-		// data
-		healthIcon = json.healthicon;
-		singDuration = json.sing_duration;
-		//flipX = (json.flip_x != isPlayer);
-		flipX = !!json.flip_x;
-		healthColorArray = (json.healthbar_colors != null && json.healthbar_colors.length > 2) ? json.healthbar_colors : [161, 161, 161];
-		vocalsFile = json.vocals_file ?? '';
-		noteSkin = json.noteSkin ?? '';
-		originalFlipX = (json.flip_x == true);
-		editorIsPlayer = json._editor_isPlayer;
-
-		iconColor = FlxColor.fromRGB(healthColorArray[0], healthColorArray[1], healthColorArray[2]).toHexString().substring(2);
-
-		// antialiasing
-		noAntialiasing = (json.no_antialiasing == true);
-		antialiasing = ClientPrefs.data.antialiasing ? !noAntialiasing : false;
-
-		// animations
-		animationsArray = json.animations;
-		if(animationsArray != null && animationsArray.length > 0) {
-			for (a in animationsArray) {
-				var animAnim:String = '' + a.anim;
-				var animName:String = '' + a.name;
-				var animFps:Int = a.fps;
-				var animLoop:Bool = !!a.loop; //Bruh
-				var animIndices:Array<Int> = a.indices;
-
-				if(!isAnimateAtlas)
-				{
-					if(animIndices != null && animIndices.length > 0)
-						animation.addByIndices(animAnim, animName, animIndices, "", animFps, animLoop);
-					else
-						animation.addByPrefix(animAnim, animName, animFps, animLoop);
+		this.animations = json.animations;
+		if (animations != null && animations.length > 0) {
+			for (anim in animations) {
+				final animAnim:String = '' + anim.anim;
+				final animName:String = '' + anim.name;
+				final animFps:Int = anim.fps;
+				final animLoop:Bool = !!anim.loop; // Bruh
+				final animIndices:Array<Int> = anim.indices ?? [];
+				
+				final flipX = anim.flipX ?? false;
+				final flipY = anim.flipY ?? false;
+				
+				if (animIndices.length > 0) {
+					addAnimByIndices(animAnim, animName, animIndices, animFps, animLoop, flipX, flipY);
+				} else {
+					addAnimByPrefix(animAnim, animName, animFps, animLoop, flipX, flipY);
 				}
-				else
-				{
-					if(animIndices != null && animIndices.length > 0)
-						this.anim.addBySymbolIndices(animAnim, animName, animIndices, animFps, animLoop);
-					else
-						this.anim.addBySymbol(animAnim, animName, animFps, animLoop);
-
+				
+				if (anim.offsets != null && anim.offsets.length > 1) {
+					addOffset(anim.anim, anim.offsets[0], anim.offsets[1]);
 				}
 
-				var offsets = a.offsets ?? [0, 0];
-				var playerOffsets = a.playerOffsets ?? offsets;
+				var ofs = anim.playerOffsets;
 
-				if(offsets != null && a.offsets.length > 1) addOffset(a.anim, offsets[0], offsets[1]);
-				else addOffset(a.anim, 0, 0);
-
-				if (a.playerOffsets == null) isPsychPlayer = true; // i tried to set this out of the loop but it didn't worked
-
-				if(playerOffsets != null && playerOffsets.length > 1) addPlayerOffset(a.anim, playerOffsets[0], playerOffsets[1]);
-				else addPlayerOffset(a.anim, 0, 0);
+				if (ofs == null) {
+					isPsychPlayer = true;
+					ofs = anim.offsets;
+				}
+				
+				addPlayerOffset(anim.anim, ofs[0], ofs[1]);
 			}
 
 			if (isPlayer) {
@@ -379,42 +268,41 @@ class Character extends Bopper
 			} else {
 				if (!isPsychPlayer && reverseFlipping) flipAnims();
 			}
+		} else {
+			addAnimByPrefix('idle', 'BF idle dance', 24, false);
 		}
-		//trace('Loaded file to character ' + curCharacter);
+
+		hasMissAnimations = Lambda.exists(animations, info -> info.anim.endsWith('miss'));
+		dance(forceDance);
 	}
 
-	override function update(elapsed:Float)
-	{
+	override function update(elapsed:Float) {
 		if(debugMode || (animation.curAnim == null))
 		{
 			super.update(elapsed);
 			return;
 		}
 
-		if(heyTimer > 0)
-		{
-			var rate:Float = (PlayState.instance != null ? PlayState.instance.playbackRate : 1.0);
-			heyTimer -= elapsed * rate;
-			if(heyTimer <= 0)
-			{
-				var anim:String = getAnimationName();
-				if(specialAnim && (anim == 'hey' || anim == 'cheer'))
-				{
-					specialAnim = false;
-					dance();
-				}
-				heyTimer = 0;
+		if (animTimer > 0 && !getAnimName().endsWith('-return')) {
+			final rate:Float = (PlayState.instance != null ? PlayState.instance.playbackRate : 1.0);
+			animTimer -= elapsed * rate;
+			if (animTimer <= 0) {
+				animTimer = 0;
+				dance(forceDance);
 			}
 		}
-		else if(specialAnim && isAnimationFinished())
-		{
+
+		if (specialAnim && isAnimationFinished()) {
 			specialAnim = false;
-			dance();
+			dance(forceDance);
 		}
-		else if (getAnimationName().endsWith('miss') && isAnimationFinished())
-		{
-			dance();
+		else if (getAnimationName().endsWith('miss') && isAnimationFinished() && holdTimer >= Conductor.stepCrochet * 0.002 * singDuration) {
+			dance(forceDance);
 			finishAnimation();
+		}
+		else if (getAnimationName().endsWith('-return') && isAnimationFinished())
+		{
+			dance(forceDance);
 		}
 
 		if (curCharacter == 'pico-speaker') { // aw come on, a switch with only one case is an if disguised
@@ -435,13 +323,11 @@ class Character extends Bopper
 
 		if (!isPlayer && holdTimer >= Conductor.stepCrochet * (0.0011 #if FLX_PITCH / (FlxG.sound.music != null ? FlxG.sound.music.pitch : 1) #end) * singDuration)
 		{
-			dance();
+			dance(forceDance);
 			holdTimer = 0;
 		}
 
-		var name:String = getAnimationName();
-		if(isAnimationFinished() && hasAnimation('$name-loop'))
-			playAnim('$name-loop');
+		if(isAnimationFinished() && hasAnimation(getAnimationName() + '-loop')) playAnim(getAnimationName() + '-loop');
 
 		super.update(elapsed);
 	}
@@ -465,7 +351,7 @@ class Character extends Bopper
 	}
 
 	public function hasAnimation(id:String):Bool
-{
+	{
 		if (animation.exists(id))
 			return true;
 
@@ -473,7 +359,7 @@ class Character extends Bopper
 			return addAnimationIfMissing(id);
 
 		return false;
-}
+	}
 
 	public function listAnimations():Array<String>
 	{
@@ -550,52 +436,42 @@ class Character extends Bopper
 	}
 
 	/**
-	 * FOR GF DANCING SHIT
+	 * Plays the characters idle animation.
+	 * First checks if a transition to idle (-return) animation exists,
+	 * then plays the idle animation.
 	 */
 	override public function dance(forced:Bool=false)
 	{
-		if (!debugMode && !skipDance && !specialAnim && !stopIdle)
-		{
-			super.dance();
-			// if(danceIdle)
-			// {
-			// 	danced = !danced;
+		if (debugMode || specialAnim || skipDance) return; 
 
-			// 	if (danced)
-			// 		playAnim('danceRight' + idleSuffix);
-			// 	else
-			// 		playAnim('danceLeft' + idleSuffix);
-			// }
-			// else if(hasAnimation('idle' + idleSuffix))
-			// 	playAnim('idle' + idleSuffix);
+		if (hasAnimation(getAnimationName() + '-return')) 
+			playAnim(getAnimationName() + '-return', true);
+		else 
+			super.dance(forced);
 
-			if (color != curColor && !hasMissAnimations)
-				color = curColor;
-		}
+		if (color != curColor && !hasMissAnimations)
+			color = curColor;
 	}
 
 	public var useFallbackMiss:Bool = false;
 
-	override public function playAnim(animName:String, force:Bool = false, reversed:Bool = false, frame:Int = 0):Void
+	override public function playAnim(animToPlay:String, isForced:Bool = false, isReversed:Bool = false, frame:Int = 0):Void
 	{
 		if (!canPlayAnimations) return;
 
 		specialAnim = false;
+		animToPlay += animSuffix;
+
 		var missShit:Bool = false;
 
-		// Reimplemented the fall back for the alt sprites
-		if (animName.endsWith('alt') && !hasAnimation(animName)) {
-			animName = animName.split('-')[0];
-		}
-
-		if (animName.endsWith('miss') && !hasAnimation(animName)) {
-			animName = animName.substr(0, animName.length - 4);
+		if (animToPlay.endsWith('miss') && !hasAnimation(animToPlay)) {
+			animToPlay = animToPlay.substr(0, animToPlay.length - 4);
 			missShit = true;
 		}
 
-		super.playAnim(animName, force, reversed, frame);
+		super.playAnim(animToPlay, isForced, isReversed, frame);
 
-		final playedAnim = correctAnimationName(animName);
+		final playedAnim = correctAnimationName(animToPlay);
 		if (isPlayer && !isPsychPlayer) {
 			var playerOff = animPlayerOffsets.get(playedAnim);
 			if (playerOff != null) {
@@ -605,20 +481,11 @@ class Character extends Bopper
 			}
 		}
 
-		if (curCharacter.startsWith('gf-') || curCharacter == 'gf')
-		{
-			if (playedAnim == 'singLEFT') danced = true;
-			else if (playedAnim == 'singRIGHT') danced = false;
-
-			if (playedAnim == 'singUP' || playedAnim == 'singDOWN') danced = !danced;
-		}
-
 		if (missShit && useFallbackMiss) {
 			var realCurColor:FlxColor = curColor;
 			color = CoolUtil.blendColors(curColor, 0xFFCFAFFF);
 			curColor = realCurColor;
-		}
-		else if (color != curColor && !hasMissAnimations){
+		} else if (color != curColor && !hasMissAnimations) {
 			color = curColor;
 		}
 	}
@@ -640,64 +507,27 @@ class Character extends Bopper
 	}
 
 	function sortAnims(Obj1:Array<Dynamic>, Obj2:Array<Dynamic>):Int
-	{
 		return FlxSort.byValues(FlxSort.ASCENDING, Obj1[0], Obj2[0]);
-	}
 
-	public function quickAnimAdd(name:String, anim:String)
-	{
-		animation.addByPrefix(name, anim, 24, false);
-	}
-
-	public function setZoom(Zoom:Float)
-	{
-		this.scale.set(jsonScale * Zoom, jsonScale * Zoom);
-		scalableOffsets = true;
-	}
-
-	public function flipAnims() {
-		//rewrote it
-		var foundAnim:Bool = false;
-		if (isAnimateAtlas) {
-			for (anim in animationsArray) {
-				if (anim.anim.contains("singRIGHT")) {
-					var animSplit:Array<String> = anim.anim.split('singRIGHT');
-					var suffix = animSplit[1];
-					
-					var singRightName = 'singRIGHT' + suffix;
-					var singLeftName = 'singLEFT' + suffix;
-
-					@:privateAccess {
-						var oldRightAnim = this.anim._animations.get(singRightName);
-						var oldLeftAnim = this.anim._animations.get(singLeftName);
-
-						if (oldRightAnim != null && oldLeftAnim != null) {
-							this.anim._animations.set(singRightName, oldLeftAnim);
-							this.anim._animations.set(singLeftName, oldRightAnim);
-							foundAnim = true;
-						}
-					}
-				}
-			}
-		} else {
-			for (anim in animationsArray){
-				if (anim.anim.contains("singRIGHT")) {
-					var animSplit:Array<String> = anim.anim.split('singRIGHT');
-
-					if (animation.getByName('singRIGHT' + animSplit[1]) != null && animation.getByName('singLEFT' + animSplit[1]) != null) {
-						var oldRight = animation.getByName('singRIGHT' + animSplit[1]).frames;
-						animation.getByName('singRIGHT' + animSplit[1]).frames = animation.getByName('singLEFT' + animSplit[1]).frames;
-						animation.getByName('singLEFT' + animSplit[1]).frames = oldRight;
-						foundAnim = true;
-					}
-				}
+	public function flipAnims(switchOffsets:Bool=false) { // got this from codename
+		// Find all "alternate" poses
+		var variants = ['']; // Pre-fill with empty string
+		var pose = 'singRIGHT'; // Any "sing" animation string could work, really
+		for (animation in animations) {
+			if (animation.name != pose && StringTools.startsWith(animation.name, pose)) {
+				variants.push(animation.name.substring(pose.length));
 			}
 		}
 
-		if (foundAnim) flippedAnims = !flippedAnims;
+		for (i in variants) {
+			CoolUtil.swapAnims(animation, 'singLEFT$i', 'singRIGHT$i');
+		}
+
+		flippedAnims = !flippedAnims;
 	}
 
-	public function flipCharacter() {
+
+	inline public function flipCharacter() {
 		final flipTarget:Bool = reverseFlipping ? !isPlayer : isPlayer;
 
 		if (flipTarget && (!isPsychPlayer && !flippedAnims || isPsychPlayer && flippedAnims)) flipAnims();
@@ -706,51 +536,10 @@ class Character extends Bopper
 		playAnim(getAnimationName(), true);
 	}
 
-	inline function predictCharacterIsPlayer(name:String) { // if i remove this later, is because people didn't liked it. -Ryiuu
-		if (name.startsWith('bf') || name.startsWith('bf-') || name.endsWith('-player') || name.endsWith('-playable'))
-			return true;
-		else 
-			return false;
-	}
-
 	override function set_color(Color:FlxColor):Int
-	{
-		curColor = Color;
-		return super.set_color(Color);
-	}
+		return super.set_color(curColor = Color);
 
-	@:allow(states.editors.CharacterEditorState, states.editors.CharacterEditorStateWIP)
-	public var isAnimateAtlas(default, null):Bool = false;
-	public override function draw()
-	{
-		var lastAlpha:Float = alpha;
-		var lastColor:FlxColor = color;
-		if(missingCharacter)
-		{
-			alpha *= 0.6;
-			color = FlxColor.BLACK;
-		}
-
-		super.draw();
-		if(missingCharacter && visible)
-		{
-			alpha = lastAlpha;
-			color = lastColor;
-			missingText.x = getMidpoint().x - 150;
-			missingText.y = getMidpoint().y - 10;
-			missingText.draw();
-			if (alpha < 0.6) missingText.alpha = alpha;
-		}
-	}
-
-	public override function destroy()
-	{
-		if (missingText != null) missingText.visible = false; // this should fix some weird bugs when a character is missing
-		super.destroy();
-	}
-
-	// Character Perfect Pixel Effect
-
+	// should i move this to FunkinSprite?
 	/**
    * Returns the screen position of this object.
    *
@@ -812,4 +601,25 @@ class Character extends Bopper
 
 		camera.drawPixels(_frame, framePixels, _matrix, colorTransform, blend, antialiasing, shader);
 	}
+
+	public function addPlayerOffset(name:String, x:Float = 0, y:Float = 0)
+        animPlayerOffsets[name] = [x, y];
+
+	// get/set and other legacy stuff
+	public function setZoom(Zoom:Float) {
+		this.scale.set(jsonScale * Zoom, jsonScale * Zoom);
+		scalableOffsets = true;
+	}
+
+	public var stopIdle(get, set):Bool; // legacy "skipDance"
+	function get_stopIdle():Bool return skipDance;
+	function set_stopIdle(value:Bool):Bool return skipDance = value;
+
+	public var animationsArray(get, set):Array<AnimationInfo>; // legacy "animations"
+	function get_animationsArray():Array<AnimationInfo> return animations;
+	function set_animationsArray(value:Array<AnimationInfo>):Array<AnimationInfo> return animations = value;
+
+	public var isAnimateAtlas(get, set):Bool; // legacy "isAnimate"
+	function get_isAnimateAtlas():Bool return isAnimate;
+	function set_isAnimateAtlas(value:Bool):Bool return isAnimate = value;
 }

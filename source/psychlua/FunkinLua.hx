@@ -75,8 +75,6 @@ class FunkinLua {
 	public var callbacks:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();
 
-	public var charName:String = ""; // only used for character scripts
-
 	public function new(scriptName:String, ?scriptType:String = "") {
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
@@ -185,7 +183,6 @@ class FunkinLua {
 				set('gfName', game.gf != null ? game.gf.curCharacter : PlayState.SONG.gfVersion);
 			}
 
-			set("charNameScript", this.charName); // exclusive for character scripts
 			set("songPos", 0); // kade scrips part 2
 			set('curBeat', game.curBeat);
 			set('curStep', game.curStep);
@@ -965,16 +962,17 @@ class FunkinLua {
 			return Conductor.songPosition;
 		});
 		Lua_helper.add_callback(lua, "getCharacterImage", function(characterName:String, ?type:String="sprite") {
-			var char = Character.getCharacterFile(characterName);
+			var char = CoolUtil.getCharacterFile(characterName);
 			var name:String = 'icons/' + char.healthicon;
 			if(!Paths.fileExists('images/' + name + '.png', IMAGE)) name = 'icons/icon-' + char.healthicon; //Older versions of betadciu/psych engine's support
 			if(!Paths.fileExists('images/' + name + '.png', IMAGE)) name = 'icons/icon-face'; //Prevents crash from missing icon
 
-			if (type.toLowerCase() == "sprite") return char.image;
-			else if (type.toLowerCase() == "icon") return name;
-			else {
-				luaTrace('getCharacterImage: invalid type!', false, false, FlxColor.RED);
-				return null;
+			switch(type.toLowerCase()) {
+				case "sprite": return char.image;
+				case "icon": return name;
+				default:
+					luaTrace('getCharacterImage: invalid type!', false, false, FlxColor.RED);
+					return null;
 			}
 		});
 		Lua_helper.add_callback(lua, "getCharacterX", function(type:String) {
@@ -2911,12 +2909,10 @@ class FunkinLua {
 		
 		var charObj:Character = modCharMap.get(tag);
 		var pos:FlxPoint = FlxPoint.get(0, 0);
-		var oldChar:String = "";
 		var animationName:String = "no way anyone have an anim name this big";
 		var animationFrame:Int = 0;	
 
 		if (charObj != null) {
-			oldChar = charObj.curCharacter;
 			var curAnim = charObj.animation.curAnim;
 
 			if ((charObj.isAnimateAtlas && charObj.getAnimationName().startsWith('sing')) || (!charObj.isAnimateAtlas && curAnim.name.startsWith('sing'))) {
@@ -2946,25 +2942,20 @@ class FunkinLua {
 		pos.put();
 
 		if (charObj.animOffsets.exists(animationName)) charObj.playAnim(animationName, true, false, animationFrame);
-		if (oldChar != "") charObj.pastCharacter = oldChar;
 
 		PlayState.instance.startCharacterScripts(charObj.curCharacter);
 		PlayState.instance.setOnHScript(tag, charObj);
-    	PlayState.instance.nameScriptsCharacter("characters/" + charObj.curCharacter, tag);
 
 		if (PlayState.seenCutscene) {
 			PlayState.instance.callLuaFile("characters/" + charObj.curCharacter + '.lua', 'onCreatePost');
 			PlayState.instance.callHScriptFile("characters/" + charObj.curCharacter + '.hx', 'onCreatePost');
 		}
-
-		charObj.charName = tag;
 	}
 
 	// Combined them all into one function
 	public static function changeCharacterAuto(target:String, id:String, ?dontDestroy:Bool = false) {
 		var charObj:Character;
 		var pos:FlxPoint = FlxPoint.get(0, 0);
-		var oldChar:String;
 		
 		switch(target) {
 			case "boyfriend" | "bf":
@@ -2977,8 +2968,6 @@ class FunkinLua {
 			default:
 				return;
 		}
-
-		oldChar = charObj.curCharacter;
 
 		var animationName:String = "no way anyone have an anim name this big";
 		var animationFrame:Int = 0;
@@ -2997,7 +2986,7 @@ class FunkinLua {
 			}
 		} catch (e:Dynamic) {}
 
-		PlayState.instance.stopCharacterScripts(oldChar);
+		PlayState.instance.stopCharacterScripts(charObj.curCharacter);
 
 		charObj.kill();
 		charObj.destroy();
@@ -3027,9 +3016,6 @@ class FunkinLua {
 
 		if (target != "gf" || PlayState.instance.defaultBar) PlayState.instance.reloadHealthBarColors();
 		if (charObj.animOffsets.exists(animationName)) charObj.playAnim(animationName, true, false, animationFrame);
-
-		charObj.pastCharacter = oldChar;
-		charObj.charName = target; // I don't know what this is for but I ported it to my new function as well
 
 		switch(target) {
 			case "boyfriend": PlayState.instance.setOnScripts("boyfriendName", charObj.curCharacter);
