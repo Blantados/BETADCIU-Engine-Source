@@ -346,10 +346,10 @@ class PlayState extends MusicBeatState
 		//trace('Playback Rate: ' + playbackRate);
 		_lastLoadedModDirectory = Mods.currentModDirectory;
 		if (!restarted) {
-			Paths.clearStoredMemory();
+			FunkinAssets.cache.clearStoredMemory();
 			if(nextReloadAll)
 			{
-				Paths.clearUnusedMemory();
+				FunkinAssets.cache.clearUnusedMemory();
 				Language.reloadPhrases();
 			}
 		}
@@ -416,9 +416,9 @@ class PlayState extends MusicBeatState
 		#end
 
 		GameOverSubstate.resetVariables();
-		songName = Paths.formatToSongPath(SONG.song);
+		songName = Paths.sanitize(SONG.song);
 		if(SONG.stage == null || SONG.stage.length < 1)
-			SONG.stage = StageData.vanillaSongStage(Paths.formatToSongPath(Song.loadedSongName));
+			SONG.stage = StageData.vanillaSongStage(Paths.sanitize(Song.loadedSongName));
 
 		curStage = SONG.stage;
 		stageData = StageData.getStageFile(curStage);
@@ -663,8 +663,8 @@ class PlayState extends MusicBeatState
 
 		if (PauseSubState.songName != null)
 			Paths.music(PauseSubState.songName);
-		else if(Paths.formatToSongPath(ClientPrefs.data.pauseMusic) != 'none')
-			Paths.music(Paths.formatToSongPath(ClientPrefs.data.pauseMusic));
+		else if(Paths.sanitize(ClientPrefs.data.pauseMusic) != 'none')
+			Paths.music(Paths.sanitize(ClientPrefs.data.pauseMusic));
 
 		resetRPC();
 
@@ -676,7 +676,7 @@ class PlayState extends MusicBeatState
 		splash.alpha = 0.000001; //cant make it invisible or it won't allow precaching
 
 		super.create();
-		Paths.clearUnusedMemory();
+		FunkinAssets.cache.clearUnusedMemory();
 
 		cacheCountdown();
 		cachePopUpScore();
@@ -2939,7 +2939,7 @@ class PlayState extends MusicBeatState
 					var difficulty:String = Difficulty.getFilePath();
 
 					trace('LOADING NEXT SONG');
-					trace(Paths.formatToSongPath(PlayState.storyPlaylist[0]) + difficulty);
+					trace(Paths.sanitize(PlayState.storyPlaylist[0]) + difficulty);
 
 					FlxTransitionableState.skipNextTransIn = true;
 					FlxTransitionableState.skipNextTransOut = true;

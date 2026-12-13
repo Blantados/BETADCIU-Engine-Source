@@ -146,8 +146,8 @@ class Song
 		if(folder == null) folder = jsonInput;
 		var rawData:String = null;
 		
-		var formattedFolder:String = Paths.formatToSongPath(folder);
-		var formattedSong:String = Paths.formatToSongPath(jsonInput);
+		var formattedFolder:String = Paths.sanitize(folder);
+		var formattedSong:String = Paths.sanitize(jsonInput);
 		_lastPath = Paths.json('$formattedFolder/$formattedSong');
 
 		#if MODS_ALLOWED

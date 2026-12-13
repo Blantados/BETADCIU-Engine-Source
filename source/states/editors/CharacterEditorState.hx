@@ -76,9 +76,9 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 
 	override function create()
 	{
-		Paths.freeGraphicsFromMemory();
-		Paths.clearUnusedMemory();
-		Paths.clearStoredMemory();
+		FunkinAssets.cache.freeGraphicsFromMemory();
+		FunkinAssets.cache.clearUnusedMemory();
+		FunkinAssets.cache.clearStoredMemory();
 	
 		FunkinSound.playMusic("kawaruLofi", {overrideExisting: true, persist:true});
 		// FlxG.sound.music.stop();
@@ -173,7 +173,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		updateHealthBar();
 		character.finishAnimation();
 
-		if(ClientPrefs.data.cacheOnGPU) Paths.clearUnusedMemory();
+		if(ClientPrefs.data.cacheOnGPU) FunkinAssets.cache.clearUnusedMemory();
 
 		super.create();
 	}
@@ -896,11 +896,11 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		character.color = FlxColor.WHITE;
 		character.alpha = 1;
 
-		if(Paths.fileExists('images/' + character.imageFile + '/Animation.json', TEXT))
+		if(Paths.fileExists('images/' + character.imageFile + '/Animation.json'))
 		{
 			try
 			{
-				character.frames = Paths.getAnimateAtlas(character.imageFile);
+				character.loadAtlas(character.imageFile);
 			}
 			catch(e:Dynamic)
 			{

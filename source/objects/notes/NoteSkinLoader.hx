@@ -62,7 +62,7 @@ class NoteSkinLoader
 		var customSkin:String = skin + skinPostfix;
 		var path:String = note.isPixelNote ? 'pixelUI/' : '';
 
-		if (customSkin == Note._lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png', IMAGE))
+		if (customSkin == Note._lastValidChecked || Paths.fileExists('images/' + path + customSkin + '.png'))
 		{
 			skin = customSkin;
 			Note._lastValidChecked = customSkin;
@@ -97,7 +97,7 @@ class NoteSkinLoader
 				final weekendPath = '$fullPath/notes';
 				var jsonPath = fullPath;
 
-				if (Paths.fileExists('images/$weekendPath.png', IMAGE))
+				if (Paths.fileExists('images/$weekendPath.png'))
 				{
 					note.separateSheets = true;
 
@@ -106,7 +106,7 @@ class NoteSkinLoader
 
 					skin = weekendPath;
 				}
-				else if (Paths.fileExists('images/$fullPath.png', IMAGE))
+				else if (Paths.fileExists('images/$fullPath.png'))
 				{
 					skin = fullPath;
 				}

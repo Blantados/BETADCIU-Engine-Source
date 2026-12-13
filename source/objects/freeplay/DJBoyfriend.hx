@@ -22,7 +22,7 @@ class DJBoyfriend extends FunkinSprite
 
   public function new(x:Float, y:Float) {
     super(x, y);
-    this.frames = Paths.getAnimateAtlas("freeplay/freeplay-boyfriend", "shared", getDefaultAtlasSettings());
+    this.loadAtlas("freeplay/freeplay-boyfriend");
 
     setupAnimations();
 

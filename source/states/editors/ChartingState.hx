@@ -1875,10 +1875,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		if(killAudio)
 		{
 			var sndsToKill:Array<String> = [];
-			for (key => snd in Paths.currentTrackedSounds)
+			for (key => snd in FunkinAssets.cache.currentTrackedSounds.cache)
 			{
 				//trace(key, snd);
-				if(key.contains('/songs/${Paths.formatToSongPath(PlayState.SONG.song)}/') && snd != null)
+				if(key.contains('/songs/${Paths.sanitize(PlayState.SONG.song)}/') && snd != null)
 				{
 					sndsToKill.push(key);
 					snd.close();
@@ -1888,8 +1888,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			for (key in sndsToKill)
 			{
 				Assets.cache.clear(key);
-				Paths.currentTrackedSounds.remove(key);
-				Paths.localTrackedAssets.remove(key);
+				FunkinAssets.cache.currentTrackedSounds.remove(key);
+				FunkinAssets.cache.localTrackedAssets.remove(key);
 			}
 		}
 
@@ -2574,13 +2574,13 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				}else{
 					for (noteDirectory in ["noteSkins/", "notes/", "pixelUI/noteSkins/", "pixelUI/Notes/"]) {
 						final fullPath = '$noteDirectory${noteTextureInputText.text}';
-						if (Paths.fileExists('images/$fullPath.png', IMAGE)) notePath = fullPath;
+						if (Paths.fileExists('images/$fullPath.png')) notePath = fullPath;
 					}
 				}
 			
 
 				var textureLoad:String = 'images/${notePath}.png';
-				if(Paths.fileExists(textureLoad, IMAGE) || noteTextureInputText.text.trim() == '')
+				if(Paths.fileExists(textureLoad) || noteTextureInputText.text.trim() == '')
 				{
 					for (note in notes)
 					{
@@ -3784,7 +3784,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				{
 					var path:String = fileDialog.path.replace('\\', '/');
 
-					var chartName:String = Paths.formatToSongPath(PlayState.SONG.song) + '.json';
+					var chartName:String = Paths.sanitize(PlayState.SONG.song) + '.json';
 					chartName = chartName.substring(chartName.lastIndexOf('/')+1, chartName.lastIndexOf('.'));
 
 					var chartFile:String = '$path/$chartName-chart.json';
@@ -3884,7 +3884,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 				openSubState(new BasePrompt('Metadata',
 					function(state:BasePrompt)
 					{
-						var songName:String = Paths.formatToSongPath(pack.metadata.songName);
+						var songName:String = Paths.sanitize(pack.metadata.songName);
 						var parentFolder:String = filePath.substring(0, filePath.lastIndexOf('/')+1);
 						var artistInput, charterInput, difficultiesInput:PsychUIInputText = null;
 
@@ -3898,7 +3898,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 								if(diffs != null && diffs.length > 0)
 								{
 									var diffsFound:Array<String> = [];
-									var defaultDiff:String = Paths.formatToSongPath(Difficulty.getDefault());
+									var defaultDiff:String = Paths.sanitize(Difficulty.getDefault());
 									for (diff in diffs)
 									{
 										var diffPostfix:String = (diff != defaultDiff) ? '-$diff' : '';
@@ -3995,7 +3995,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 
 							var diffs:Array<String> = pack.metadata.playData.difficulties;
 							for (num => diff in diffs)
-								diffs[num] = Paths.formatToSongPath(diff);
+								diffs[num] = Paths.sanitize(diff);
 
 							while(diffs.contains('')) //Clear invalids cuz people might be stupid
 								diffs.remove('');
@@ -4057,7 +4057,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 								if(!path.endsWith('/')) path += '/';
 
 								var diffs:Array<String> = metadata.playData.difficulties.copy();
-								var defaultDiff:String = Paths.formatToSongPath(Difficulty.getDefault());
+								var defaultDiff:String = Paths.sanitize(Difficulty.getDefault());
 								function nextChart()
 								{
 									while(diffs.length > 0)
@@ -4068,7 +4068,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		
 										var diffPostfix:String = (diffName != defaultDiff) ? '-$diffName' : '';
 										var chartData:SwagSong = pack.difficulties.get(diffName);
-										var chartName:String = Paths.formatToSongPath(chartData.song) + diffPostfix + '.json';
+										var chartName:String = Paths.sanitize(chartData.song) + diffPostfix + '.json';
 										overwriteCheck(path + chartName, chartName, PsychJsonPrinter.print(chartData, ['sectionNotes', 'events']), nextChart, true);
 										return;
 									}
@@ -4733,7 +4733,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 		else
 		{
-			var chartName:String = Paths.formatToSongPath(PlayState.SONG.song) + '.json';
+			var chartName:String = Paths.sanitize(PlayState.SONG.song) + '.json';
 			if(Song.chartPath != null) chartName = Song.chartPath.substr(Song.chartPath.lastIndexOf('/')).trim();
 			fileDialog.save(chartName, chartData,
 				function()

@@ -53,14 +53,14 @@ class DifficultySprite extends FlxSpriteGroup
         text.visible = false;
 
         var assetDiffId:String = diffId.toLowerCase();
-        if ((!Paths.fileExists('images/freeplay/freeplay${assetDiffId}.png', IMAGE))) {
+        if ((!Paths.fileExists('images/freeplay/freeplay${assetDiffId}.png'))) {
             // trace("Could not find difficulty asset:" + 'images/freeplay/freeplay${assetDiffId}.png');
             assetDiffId = "notfound"; // made it return this instead of tracing, so non terminal users can have a visual cue
             text.visible = true;
         }
 
         // Check for an XML to use an animation instead of an image.
-        if (Paths.fileExists('images/freeplay/freeplay${assetDiffId}.xml', TEXT)) {
+        if (Paths.fileExists('images/freeplay/freeplay${assetDiffId}.xml')) {
             sprite.frames = Paths.getSparrowAtlas('freeplay/freeplay${assetDiffId}');
             sprite.animation.addByPrefix('idle', 'idle0', 24, true);
             if (ClientPrefs.data.flashing) sprite.animation.play('idle');

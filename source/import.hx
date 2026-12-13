@@ -37,6 +37,8 @@ import backend.system.sound.FunkinSound;
 
 import backend.ui.*; //Psych-UI
 
+import funkin.FunkinAssets;
+
 import objects.Alphabet;
 import objects.BGSprite;
 import objects.notes.NoteColoring;
@@ -67,4 +69,5 @@ import flixel.addons.transition.FlxTransitionableState;
 
 using flixel.util.FlxArrayUtil;
 using StringTools;
+using haxe.io.Path;
 #end

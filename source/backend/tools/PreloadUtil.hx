@@ -102,7 +102,7 @@ class PreloadUtil
         var jsonPath:String = Paths.json('$songPath/preload');
         if (FileSystem.exists(jsonPath)) {
             try {
-                var content:String = Paths.getContent(jsonPath);
+                var content:String = FunkinAssets.getContent(jsonPath);
                 var data:Dynamic = Json.parse(content);
 
                 if (data.characters != null) charactersToLoad = charactersToLoad.concat(cast data.characters);

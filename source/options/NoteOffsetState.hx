@@ -411,7 +411,7 @@ class NoteOffsetState extends MusicBeatState
 			if(OptionsState.onPlayState)
 			{
 				if(ClientPrefs.data.pauseMusic != 'None')
-					FunkinSound.playMusic(Paths.formatToSongPath(ClientPrefs.data.pauseMusic), {persist: true, overrideExisting: true});
+					FunkinSound.playMusic(Paths.sanitize(ClientPrefs.data.pauseMusic), {persist: true, overrideExisting: true});
 				else
 					FlxG.sound.music.volume = 0;
 			}

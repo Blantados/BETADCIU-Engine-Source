@@ -45,8 +45,8 @@ class StoryMenuState extends MusicBeatState
 
 	override function create()
 	{
-		Paths.clearStoredMemory();
-		Paths.clearUnusedMemory();
+		FunkinAssets.cache.clearStoredMemory();
+		FunkinAssets.cache.clearUnusedMemory();
 
 		if (!FlxG.sound.music.playing || !MainMenuState.mainMusic) {
 			FunkinSound.playMusic('freakyMenu', { overrideExisting: true, persist: true });
@@ -357,7 +357,7 @@ class StoryMenuState extends MusicBeatState
 			if(PlayState._lastLoadedModDirectory != Mods.currentModDirectory)
 			{
 				trace('CHANGED MOD DIRECTORY, RELOADING STUFF');
-				Paths.freeGraphicsFromMemory();
+				FunkinAssets.cache.freeGraphicsFromMemory();
 			}
 			LoadingState.prepareToSong();
 			new FlxTimer().start(1, function(tmr:FlxTimer)
@@ -386,8 +386,8 @@ class StoryMenuState extends MusicBeatState
 		WeekData.setDirectoryFromWeek(loadedWeeks[curWeek]);
 
 		var diff:String = Difficulty.getString(curDifficulty, false);
-		var newImage:FlxGraphic = Paths.image('menudifficulties/' + Paths.formatToSongPath(diff));
-		//trace(Mods.currentModDirectory + ', menudifficulties/' + Paths.formatToSongPath(diff));
+		var newImage:FlxGraphic = Paths.image('menudifficulties/' + Paths.sanitize(diff));
+		//trace(Mods.currentModDirectory + ', menudifficulties/' + Paths.sanitize(diff));
 
 		if(sprDifficulty.graphic != newImage)
 		{

@@ -60,7 +60,7 @@ class NoteSplash extends FunkinSprite
 			isLegacyNoteSkin = false;
 			
 			for (path in splashPaths) {
-				if (Paths.fileExists('images/$path.png', IMAGE)) {
+				if (Paths.fileExists('images/$path.png')) {
 					texture = path;
 					isLegacyNoteSkin = (path == 'notes/noteSplashes-$splash');
 					break;
@@ -100,7 +100,7 @@ class NoteSplash extends FunkinSprite
 			}
 			return;
 		}
-		else if (Paths.fileExists('$path.json', TEXT))
+		else if (Paths.fileExists('$path.json'))
 		{
 			var config:Dynamic = haxe.Json.parse(Paths.getTextFromFile('$path.json'));
 			if (config != null)
@@ -140,7 +140,7 @@ class NoteSplash extends FunkinSprite
 		
 		if (isLegacyNoteSkin) tempConfig.allowRGB = false;
 
-		if (Paths.fileExists('$path.txt', TEXT)) // Backwards compatibility with 0.7 splash txts
+		if (Paths.fileExists('$path.txt')) // Backwards compatibility with 0.7 splash txts
 		{
 			var configFile:Array<String> = CoolUtil.listFromString(Paths.getTextFromFile('$path.txt'));
 			if (configFile.length > 0)

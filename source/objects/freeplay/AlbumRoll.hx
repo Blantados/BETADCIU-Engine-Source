@@ -45,7 +45,7 @@ class AlbumRoll extends FlxSpriteGroup
 		albumArt.loadGraphic(Paths.image(_imagePath));
         
         // title
-        if (Paths.fileExists('images/$_imagePath-text.png', IMAGE)) {
+        if (Paths.fileExists('images/$_imagePath-text.png')) {
             albumTitle.frames = Paths.getSparrowAtlas('$_imagePath-text');
             albumTitle.animation.addByPrefix('idle', 'idle0', 24, true);
             albumTitle.animation.addByPrefix('switch', 'switch0', 24, false);

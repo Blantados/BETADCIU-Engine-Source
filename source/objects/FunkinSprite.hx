@@ -115,7 +115,7 @@ class FunkinSprite extends FlxAnimate
 		{
 			path = path.trim();
 			
-			final isAtlasSprite = Paths.exists(Paths.getPath('images/$path/Animation.json', null, true));
+			final isAtlasSprite = FunkinAssets.exists(Paths.getPath('images/$path/Animation.json', null, true));
 			if (isAtlasSprite)
 			{
 				var atlas = FlxAnimateFrames.fromAnimate(Paths.getPath('images/$path', null, true), null, null, null, false, {cacheOnLoad: true});
@@ -174,10 +174,10 @@ class FunkinSprite extends FlxAnimate
      * @param key The key of the texture to load.
      * @return The new FunkinSprite.
      */
-    public static function createTextureAtlas(x:Float = 0.0, y:Float = 0.0, key:String, ?assetLibrary:Null<String>, ?settings:AtlasSpriteSettings):FunkinSprite
+    public static function createTextureAtlas(x:Float = 0.0, y:Float = 0.0, key:String):FunkinSprite
     {
         var sprite:FunkinSprite = new FunkinSprite(x, y);
-        sprite.loadTextureAtlas(key, assetLibrary ?? "shared", settings);
+        sprite.loadAtlas(key);
         return sprite;
     }
 
@@ -189,32 +189,6 @@ class FunkinSprite extends FlxAnimate
     public override function new(x:Float = 0, y:Float = 0, ?SimpleGraphic:FlxGraphicAsset) {
         super(x, y, SimpleGraphic);
         antialiasing = ClientPrefs.data.antialiasing;
-    }
-
-    /**
-     * Loads an Adobe Animate texture atlas as the sprite's texture.
-     * @param key The key of the texture to load.
-     * @param settings Additional settings for loading the atlas.
-     * @return This sprite, for chaining.
-     */
-    public function loadTextureAtlas(key:Null<String>, ?assetLibrary:Null<String>, ?settings:AtlasSpriteSettings):FunkinSprite
-    {
-        if (key == null)
-        {
-        throw 'Null path specified for loadTextureAtlas()!';
-        }
-
-        if (settings == null)
-        {
-        settings = getDefaultAtlasSettings();
-        }
-
-        this.applyStageMatrix = settings.applyStageMatrix ?? false;
-        this.useRenderTexture = settings.useRenderTexture ?? false;
-
-        frames = Paths.getAnimateAtlas(key, assetLibrary, settings);
-
-        return this;
     }
 
     /**

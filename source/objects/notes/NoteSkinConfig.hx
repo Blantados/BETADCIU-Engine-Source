@@ -72,7 +72,7 @@ class NoteSkinConfig
     {
 		for (key in configs.keys()){
 			configs.remove(key);
-			Paths.clearAssetFromMemory('$key.json', "text");
+			FunkinAssets.cache.removeFromCache('$key.json', true);
 		}
     }
 
@@ -81,10 +81,10 @@ class NoteSkinConfig
 		final flat = 'noteSkins/$skin';
 		final folder = 'noteSkins/$skin/config';
 
-		if (Paths.fileExists('images/$flat.json', TEXT))
+		if (Paths.fileExists('images/$flat.json'))
 			return flat;
 
-		if (Paths.fileExists('images/$folder.json', TEXT))
+		if (Paths.fileExists('images/$folder.json'))
 			return folder;
 
 		return null;

@@ -494,7 +494,7 @@ class Character extends Bopper
 	{
 		try
 		{
-			var songData:SwagSong = Song.getChart('picospeaker', Paths.formatToSongPath(Song.loadedSongName));
+			var songData:SwagSong = Song.getChart('picospeaker', Paths.sanitize(Song.loadedSongName));
 			if(songData != null)
 				for (section in songData.notes)
 					for (songNotes in section.sectionNotes)

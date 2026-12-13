@@ -60,9 +60,9 @@ class TitleState extends MusicBeatState
 
 	override public function create():Void
 	{
-		Paths.clearStoredMemory();
+		FunkinAssets.cache.clearStoredMemory();
 		super.create();
-		Paths.clearUnusedMemory();
+		FunkinAssets.cache.clearUnusedMemory();
 
 		if(!initialized)
 		{
@@ -232,7 +232,7 @@ class TitleState extends MusicBeatState
 
 	function loadJsonData()
 	{
-		if(Paths.fileExists('images/gfDanceTitle.json', TEXT))
+		if(Paths.fileExists('images/gfDanceTitle.json'))
 		{
 			var titleRaw:String = Paths.getTextFromFile('images/gfDanceTitle.json');
 			if(titleRaw != null && titleRaw.length > 0)

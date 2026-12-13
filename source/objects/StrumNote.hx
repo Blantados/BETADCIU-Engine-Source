@@ -74,7 +74,7 @@ class StrumNote extends FunkinSprite
 		else skin = Note.defaultNoteSkin;
 
 		var customSkin:String = skin + Note.getNoteSkinPostfix();
-		if(Paths.fileExists('images/$customSkin.png', IMAGE)) skin = customSkin;
+		if(Paths.fileExists('images/$customSkin.png')) skin = customSkin;
 
 		var isCustomNoteSkin:Bool = false;
 		var CustomNoteSkins:Array<String> = Mods.mergeAllTextsNamed('images/noteSkins/list.txt');
@@ -133,13 +133,13 @@ class StrumNote extends FunkinSprite
 				final weekendPath = '$fullPath/notes_strumline';
 				var jsonPath = fullPath;
 			
-				if (Paths.fileExists('images/$weekendPath.png', IMAGE)) {
+				if (Paths.fileExists('images/$weekendPath.png')) {
 					separateSheets = true;
 					final jsonName = pathSplit[pathSplit.length - 1];
 
 					jsonPath = '$noteDirectory$notePath/$jsonName';
 					notePath = weekendPath;
-				} else if (Paths.fileExists('images/$fullPath.png', IMAGE)) {
+				} else if (Paths.fileExists('images/$fullPath.png')) {
 					notePath = fullPath;
 				}
 			

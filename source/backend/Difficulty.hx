@@ -16,11 +16,11 @@ class Difficulty
 		if(num == null) num = PlayState.storyDifficulty;
 
 		var filePostfix:String = list[num];
-		if(filePostfix != null && Paths.formatToSongPath(filePostfix) != Paths.formatToSongPath(defaultDifficulty))
+		if(filePostfix != null && Paths.sanitize(filePostfix) != Paths.sanitize(defaultDifficulty))
 			filePostfix = '-' + filePostfix;
 		else
 			filePostfix = '';
-		return Paths.formatToSongPath(filePostfix);
+		return Paths.sanitize(filePostfix);
 	}
 
 	inline public static function loadFromWeek(week:WeekData = null)

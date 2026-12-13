@@ -109,7 +109,7 @@ class FreeplayState extends MusicBeatState
 
 	override function create()
 	{
-		Paths.clearStoredMemory();
+		FunkinAssets.cache.clearStoredMemory();
 
 		if (FlxG.sound.music == null || !FlxG.sound.music.playing || FlxG.sound.music.volume == 0 || MainMenuState.mainMusic) {
 			FunkinSound.playMusic('songSelect', {overrideExisting: true, persist: true});
@@ -438,7 +438,7 @@ class FreeplayState extends MusicBeatState
 		else if (persistentUpdate && controls.ACCEPT && !FlxG.keys.pressed.ALT && !player.playingMusic)
 		{
 			persistentUpdate = false;
-			var songLowercase:String = Paths.formatToSongPath(songs[curSelected].songName);
+			var songLowercase:String = Paths.sanitize(songs[curSelected].songName);
 			var poop:String = Highscore.formatSong(songLowercase, curDifficulty);
 			updateTexts(elapsed, true, poop, songLowercase);
 		}
@@ -553,7 +553,7 @@ class FreeplayState extends MusicBeatState
 		if(PlayState._lastLoadedModDirectory != Mods.currentModDirectory)
 		{
 			trace('CHANGED MOD DIRECTORY, RELOADING STUFF');
-			Paths.freeGraphicsFromMemory();
+			FunkinAssets.cache.freeGraphicsFromMemory();
 		}
 		LoadingState.prepareToSong();
 		LoadingState.loadAndSwitchState(new PlayState());

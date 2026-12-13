@@ -71,7 +71,7 @@ class StageData {
 		if(SONG.stage != null)
 			stage = SONG.stage;
 		else if(Song.loadedSongName != null)
-			stage = vanillaSongStage(Paths.formatToSongPath(Song.loadedSongName));
+			stage = vanillaSongStage(Paths.sanitize(Song.loadedSongName));
 		else
 			stage = 'stage';
 
@@ -161,7 +161,7 @@ class StageData {
 						if(data.type == 'sprite')
 							spr.loadGraphic(Paths.image(data.image));
 						else
-							spr.frames = Paths.getAtlas(data.image);
+							spr.frames = Paths.getAtlasFrames(data.image);
 						
 						if(data.type == 'animatedSprite' && data.animations != null)
 						{

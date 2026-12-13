@@ -39,7 +39,7 @@ class NoteAnimationLoader
 	{
 		if (separateSheets && note.isSustainNote)
 		{
-			if (Paths.fileExists("images/" + skin + "_hold.xml", IMAGE))
+			if (Paths.fileExists("images/" + skin + "_hold.xml"))
 			{
 				note.frames = Paths.getSparrowAtlas(skin + "_hold", null, false);
 				note.separateXMLExists = true;

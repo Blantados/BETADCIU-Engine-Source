@@ -366,26 +366,12 @@ class LuaUtils
 	{
 		switch(spriteType.toLowerCase().replace(' ', ''))
 		{
-			//case "texture" | "textureatlas" | "tex":
-				//spr.frames = AtlasFrameMaker.construct(image);
-
-			//case "texture_noaa" | "textureatlas_noaa" | "tex_noaa":
-				//spr.frames = AtlasFrameMaker.construct(image, null, true);
-
-			case 'aseprite', 'ase', 'json', 'jsoni8':
-				spr.frames = Paths.getAsepriteAtlas(image);
-
-			case "packer", 'packeratlas', 'pac':
-				spr.frames = Paths.getPackerAtlas(image);
-
-			case 'sparrow', 'sparrowatlas', 'sparrowv2':
-				spr.frames = Paths.getSparrowAtlas(image);
-
 			case 'animateatlas':
-				spr.frames = Paths.getAnimateAtlas(image);
-
+				if (spr is objects.FunkinSprite) (cast spr : objects.FunkinSprite).loadAtlas(image);
+				else trace('loadFrames: "$image" is animate atlas, but not a FunkinSprite');
+				
 			default:
-				spr.frames = Paths.getAtlas(image);
+				spr.frames = Paths.getAtlasFrames(image);
 		}
 	}
 

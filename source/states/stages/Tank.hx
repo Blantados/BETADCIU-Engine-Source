@@ -7,7 +7,7 @@ import objects.Character;
 
 import flixel.addons.display.FlxTiledSprite;
 
-import animate.FlxAnimate;
+import objects.FunkinSprite;
 
 class Tank extends BaseStage
 {
@@ -178,9 +178,9 @@ class Tank extends BaseStage
 
 	// Cutscenes
 	var cutsceneHandler:CutsceneHandler;
-	var tankman:FlxAnimate;
-	var pico:FlxAnimate;
-	var boyfriendCutscene:FlxSprite;
+	var tankman:FunkinSprite;
+	var pico:FunkinSprite;
+	var boyfriendCutscene:FunkinSprite;
 	var audioPlaying:FlxSound;
 	function prepareCutscene()
 	{
@@ -190,8 +190,8 @@ class Tank extends BaseStage
 		camHUD.visible = false;
 		//inCutscene = true; //this would stop the camera movement, oops
 
-		tankman = new FlxAnimate(dad.x + 419, dad.y + 225);
-		tankman.frames = Paths.getAnimateAtlas('cutscenes/tankman');
+		tankman = new FunkinSprite(dad.x + 419, dad.y + 225);
+		tankman.loadAtlas('cutscenes/tankman');
 		tankman.antialiasing = ClientPrefs.data.antialiasing;
 		PlayState.instance.variables.get("stageVariables").set("tankman", tankman);
 		addBehindDad(tankman);
@@ -338,8 +338,8 @@ class Tank extends BaseStage
 		});
 		Paths.sound('stressCutscene');
 
-		pico = new FlxAnimate(gf.x + 150, gf.y + 450);
-		pico.frames = Paths.getAnimateAtlas('cutscenes/picoAppears');
+		pico = new FunkinSprite(gf.x + 150, gf.y + 450);
+		pico.loadAtlas('cutscenes/picoAppears');
 		pico.antialiasing = ClientPrefs.data.antialiasing;
 		pico.anim.addBySymbol('dance', 'GF Dancing at Gunpoint', 24, true);
 		pico.anim.addBySymbol('dieBitch', 'GF Time to Die sequence', 24, false);
@@ -377,9 +377,9 @@ class Tank extends BaseStage
 		}
 		//pico.animation.onComplete.add(picoStressCycle);
 
-		boyfriendCutscene = new FlxSprite(boyfriend.x + 5, boyfriend.y + 20);
+		boyfriendCutscene = new FunkinSprite(boyfriend.x + 5, boyfriend.y + 20);
 		boyfriendCutscene.antialiasing = ClientPrefs.data.antialiasing;
-		boyfriendCutscene.frames = Paths.getAnimateAtlas('characters/bf');
+		boyfriendCutscene.loadAtlas('characters/bf');
 		boyfriendCutscene.animation.addByPrefix('idle', 'BF idle dance', 24, false);
 		boyfriendCutscene.animation.play('idle', true);
 		boyfriendCutscene.animation.curAnim.finish();

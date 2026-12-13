@@ -219,7 +219,7 @@ class AtlasChar extends FlxSprite
     return this.char;
   }
 
-  function loadImage() frames = Paths.getSparrowAtlas(_font, null, true, "fonts/");
+  function loadImage() frames = Paths.getFontAtlas(_font);
 
   function getAnimPrefix(char:String):String
   {
@@ -287,7 +287,7 @@ private class AtlasFontData
 
   public function new(name:AtlasFont)
   {
-    atlas = Paths.getSparrowAtlas(name, null, true, "fonts/");
+    atlas = Paths.getFontAtlas(name);
     if (atlas == null) {
       trace('Could not find font atlas for font "${name}".');
       return;

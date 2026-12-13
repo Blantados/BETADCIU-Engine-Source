@@ -146,8 +146,8 @@ class PauseSubState extends MusicBeatSubstate
 	
 	function getPauseSong()
 	{
-		var formattedSongName:String = (songName != null ? Paths.formatToSongPath(songName) : '');
-		var formattedPauseMusic:String = Paths.formatToSongPath(ClientPrefs.data.pauseMusic);
+		var formattedSongName:String = (songName != null ? Paths.sanitize(songName) : '');
+		var formattedPauseMusic:String = Paths.sanitize(ClientPrefs.data.pauseMusic);
 		if(formattedSongName == 'none' || (formattedSongName != 'none' && formattedPauseMusic == 'none')) return null;
 
 		return (formattedSongName != '') ? formattedSongName : formattedPauseMusic;
@@ -224,7 +224,7 @@ class PauseSubState extends MusicBeatSubstate
 		{
 			if (menuItems == difficultyChoices)
 			{
-				var songLowercase:String = Paths.formatToSongPath(PlayState.SONG.song);
+				var songLowercase:String = Paths.sanitize(PlayState.SONG.song);
 				var poop:String = Highscore.formatSong(songLowercase, curSelected);
 				try
 				{
@@ -313,7 +313,7 @@ class PauseSubState extends MusicBeatSubstate
 					MusicBeatState.switchState(new OptionsState());
 					if(ClientPrefs.data.pauseMusic != 'None')
 					{
-						FunkinSound.playMusic(Paths.formatToSongPath(ClientPrefs.data.pauseMusic), {startingVolume: pauseMusic.volume, persist: true, loop:true});
+						FunkinSound.playMusic(Paths.sanitize(ClientPrefs.data.pauseMusic), {startingVolume: pauseMusic.volume, persist: true, loop:true});
 						FlxTween.tween(FlxG.sound.music, {volume: 1}, 0.8);
 						FlxG.sound.music.time = pauseMusic.time;
 					}

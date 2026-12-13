@@ -395,7 +395,7 @@ class VSlice
 			var diffs:Array<String> = Difficulty.list.copy();
 			for (num => diff in diffs)
 			{
-				diffs[num] = diff = Paths.formatToSongPath(diff);
+				diffs[num] = diff = Paths.sanitize(diff);
 				scrollSpeed.set(diff, songData.speed);
 				notesMap.set(diff, notes);
 			}
@@ -404,7 +404,7 @@ class VSlice
 		{
 			var diff:String = Difficulty.getString(false);
 			if(diff == null) diff = Difficulty.getDefault();
-			diff = Paths.formatToSongPath(diff);
+			diff = Paths.sanitize(diff);
 			
 			scrollSpeed.set(diff, songData.speed);
 			notesMap.set(diff, notes);

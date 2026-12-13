@@ -124,7 +124,7 @@ class FunkinLua {
 	
 	
 		set('loadedSongName', Song.loadedSongName);
-		set('loadedSongPath', Paths.formatToSongPath(Song.loadedSongName));
+		set('loadedSongPath', Paths.sanitize(Song.loadedSongName));
 		set('chartPath', Song.chartPath);
 		set('startedCountdown', false);
 	
@@ -148,7 +148,7 @@ class FunkinLua {
 			set('bpm', PlayState.SONG.bpm); // kade scripts.
 			set('scrollSpeed', PlayState.SONG.speed);
 			set('songName', PlayState.SONG.song);
-			set('songPath', Paths.formatToSongPath(PlayState.SONG.song));
+			set('songPath', Paths.sanitize(PlayState.SONG.song));
 			set('curStage', PlayState.SONG.stage);
 			set('hasVocals', PlayState.SONG.needsVoices);
 		}else{
@@ -158,7 +158,7 @@ class FunkinLua {
 			set('curStage', "stage");
 			set('hasVocals', false);
 			set('songName', (this.scriptType.toLowerCase() == "modpack" ? ModpackMakerState.selectedSongName : ""));
-			set('songPath', (this.scriptType.toLowerCase() == "modpack" ? Paths.formatToSongPath(ModpackMakerState.selectedSongName) : ""));
+			set('songPath', (this.scriptType.toLowerCase() == "modpack" ? Paths.sanitize(ModpackMakerState.selectedSongName) : ""));
 		}
 
 		// Screen stuff
@@ -964,15 +964,13 @@ class FunkinLua {
 		Lua_helper.add_callback(lua, "getCharacterImage", function(characterName:String, ?type:String="sprite") {
 			var char = CoolUtil.getCharacterFile(characterName);
 			var name:String = 'icons/' + char.healthicon;
-			if(!Paths.fileExists('images/' + name + '.png', IMAGE)) name = 'icons/icon-' + char.healthicon; //Older versions of betadciu/psych engine's support
-			if(!Paths.fileExists('images/' + name + '.png', IMAGE)) name = 'icons/icon-face'; //Prevents crash from missing icon
+			if(!Paths.fileExists('images/' + name + '.png')) name = 'icons/icon-' + char.healthicon; //Older versions of betadciu/psych engine's support
+			if(!Paths.fileExists('images/' + name + '.png')) name = 'icons/icon-face'; //Prevents crash from missing icon
 
 			switch(type.toLowerCase()) {
 				case "sprite": return char.image;
 				case "icon": return name;
-				default:
-					luaTrace('getCharacterImage: invalid type!', false, false, FlxColor.RED);
-					return null;
+				default: luaTrace('getCharacterImage: invalid type!', false, false, FlxColor.RED); return null;
 			}
 		});
 		Lua_helper.add_callback(lua, "getCharacterX", function(type:String) {
@@ -2201,7 +2199,7 @@ class FunkinLua {
 		});
 		Lua_helper.add_callback(lua, "startDialogue", function(dialogueFile:String, ?music:String = null) {
 			var path:String;
-			var songPath:String = Paths.formatToSongPath(Song.loadedSongName);
+			var songPath:String = Paths.sanitize(Song.loadedSongName);
 			#if TRANSLATIONS_ALLOWED
 			path = Paths.getPath('data/$songPath/${dialogueFile}_${ClientPrefs.data.language}.json', TEXT);
 			#if MODS_ALLOWED
@@ -2678,8 +2676,8 @@ class FunkinLua {
 			case 'startCountdown': PlayState.instance.startCountdown();
 			case 'resyncVocals': PlayState.instance.resyncVocals();	
 			case 'doTimeTravel': PlayState.instance.doTimeTravel(val1, val2);		
-			case 'uncacheImage': Paths.clearAssetFromMemory(val1, 'image');	
-			case 'uncacheSound': Paths.clearAssetFromMemory(val1, 'sound');			
+			case 'uncacheImage': FunkinAssets.cache.removeFromCache(val1);	
+			case 'uncacheSound': FunkinAssets.cache.removeFromCache(val1);			
 			case 'cacheImage': Paths.image(val1, ClientPrefs.data.cacheOnGPU);
 		}
 	}

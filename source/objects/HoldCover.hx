@@ -46,7 +46,7 @@ class CoverSprite extends FunkinSprite
 		this.noteIndex = i;
 		
 		if (hColor.length < 0) {
-			if (Paths.fileExists('images/holdCovers/$skin/holdCover$hColor.png', IMAGE)){
+			if (Paths.fileExists('images/holdCovers/$skin/holdCover$hColor.png')){
 				this.frames = Paths.getSparrowAtlas(skin.length > 0 ? 
 					'holdCovers/$skin/holdCover$hColor' : 
 					'holdCovers/holdCover$hColor');
@@ -57,7 +57,7 @@ class CoverSprite extends FunkinSprite
 
 			isCustomHoldCoverSkin = true;
 		}else{
-			if (Paths.fileExists('images/holdCovers/$skin/holdCover.png', IMAGE)){
+			if (Paths.fileExists('images/holdCovers/$skin/holdCover.png')){
 				this.frames = Paths.getSparrowAtlas(skin.length > 0 ? 
 					'holdCovers/$skin/holdCover' : 
 					'holdCovers/holdCover');

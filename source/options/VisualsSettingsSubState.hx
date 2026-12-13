@@ -204,7 +204,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 	function onChangePauseMusic()
 	{
 		if(ClientPrefs.data.pauseMusic == 'None') FlxG.sound.music.volume = 0;
-		else FunkinSound.playMusic(Paths.formatToSongPath(ClientPrefs.data.pauseMusic), {overrideExisting: true, persist: true});
+		else FunkinSound.playMusic(Paths.sanitize(ClientPrefs.data.pauseMusic), {overrideExisting: true, persist: true});
 
 		changedMusic = true;
 	}

@@ -20,9 +20,9 @@ class CharacterParser
 	{
 		var path = Paths.findFileWithExts('data/characters/$id', ['json', 'xml']);
 		
-		if (!Paths.exists(path)) path = Paths.findFileWithExts('characters/$id', ['json', 'xml']);
+		if (!FunkinAssets.exists(path)) path = Paths.findFileWithExts('characters/$id', ['json', 'xml']);
 		
-		if (!Paths.exists(path)) path = Paths.getSharedPath('characters/${Character.DEFAULT_CHARACTER}.json');
+		if (!FunkinAssets.exists(path)) path = Paths.getSharedPath('characters/${Character.DEFAULT_CHARACTER}.json');
 		
 		return path;
 	}
@@ -39,7 +39,7 @@ class CharacterParser
 		
 		try
 		{
-			raw = Paths.getContent(charPath);
+			raw = FunkinAssets.getContent(charPath);
 		}
 		catch (e) {}
 		

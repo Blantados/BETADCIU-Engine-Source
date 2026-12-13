@@ -25,7 +25,7 @@ class DialogueBox extends FlxSpriteGroup
 	var bgFade:FlxSprite;
 	var skipText:FlxText;
 
-	var songName:String = Paths.formatToSongPath(Song.loadedSongName);
+	var songName:String = Paths.sanitize(Song.loadedSongName);
 	public function new(talkingRight:Bool = true, ?dialogueList:Array<String>)
 	{
 		super();

@@ -317,10 +317,10 @@ class HScript extends IrisEx implements IFlxDestroyable
 			var vertPath = vertFile != null ? Paths.vertex(vertFile) : null;
 			
 			if (fragPath != null)
-				if (Paths.exists(fragPath)) fragPath = Paths.getContent(fragPath);
+				if (FunkinAssets.exists(fragPath)) fragPath = FunkinAssets.getContent(fragPath);
 			
 			if (vertPath != null)
-				if (Paths.exists(vertPath)) vertPath = Paths.getContent(vertPath);
+				if (FunkinAssets.exists(vertPath)) vertPath = FunkinAssets.getContent(vertPath);
 			
 			return new flixel.addons.display.FlxRuntimeShader(fragPath, vertPath);
 		});

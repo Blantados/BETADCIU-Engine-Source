@@ -66,8 +66,8 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	var selectionSprites:FlxSpriteGroup = new FlxSpriteGroup();
 	override function create()
 	{
-		Paths.clearStoredMemory();
-		Paths.clearUnusedMemory();
+		FunkinAssets.cache.clearStoredMemory();
+		FunkinAssets.cache.clearUnusedMemory();
 
 		camGame = initPsychCamera();
 		camHUD = new FlxCamera();
@@ -1679,8 +1679,8 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		{
 			if(_makeNewSprite != null)
 			{
-				if(_makeNewSprite == 'animatedSprite' && !Paths.fileExists('images/$imageToLoad.xml', TEXT) &&
-					!Paths.fileExists('images/$imageToLoad.json', TEXT) && !Paths.fileExists('images/$imageToLoad.txt', TEXT))
+				if(_makeNewSprite == 'animatedSprite' && !Paths.fileExists('images/$imageToLoad.xml') &&
+					!Paths.fileExists('images/$imageToLoad.json') && !Paths.fileExists('images/$imageToLoad.txt'))
 				{
 					showOutput('No Animation file found with the same name of the image!', true);
 					_makeNewSprite = null;
@@ -1873,7 +1873,7 @@ class StageEditorMetaSprite
 				case 'sprite':
 					sprite.loadGraphic(Paths.image(v));
 				case 'animatedSprite':
-					sprite.frames = Paths.getAtlas(v);
+					sprite.frames = Paths.getAtlasFrames(v);
 			}
 		}
 		catch (e:Dynamic) {}

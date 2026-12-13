@@ -15,6 +15,7 @@ import flash.media.Sound;
 
 import backend.Song;
 import backend.StageData;
+import funkin.backend.FunkinCache;
 import objects.Character;
 
 import sys.thread.Thread;
@@ -272,7 +273,7 @@ class LoadingState extends MusicBeatState
 	{
 		for (key => bitmap in requestedBitmaps)
 		{
-			if (bitmap != null && Paths.cacheBitmap(originalBitmapKeys.get(key), bitmap) != null) {} //trace('finished preloading image $key');
+			if (bitmap != null && FunkinAssets.cache.cacheBitmap(originalBitmapKeys.get(key), bitmap) != null) {} //trace('finished preloading image $key');
 			else trace('failed to cache image $key');
 		}
 		requestedBitmaps.clear();
@@ -382,14 +383,14 @@ class LoadingState extends MusicBeatState
 		}
 
 		var song:SwagSong = PlayState.SONG;
-		var folder:String = Paths.formatToSongPath(Song.loadedSongName);
+		var folder:String = Paths.sanitize(Song.loadedSongName);
 		new Future<Bool>(() -> {
 			// LOAD NOTE IMAGE
 			var noteSkin:String = Note.defaultNoteSkin;
 			if(PlayState.SONG.arrowSkin != null && PlayState.SONG.arrowSkin.length > 1) noteSkin = PlayState.SONG.arrowSkin;
 	
 			var customSkin:String = noteSkin + Note.getNoteSkinPostfix();
-			if(Paths.fileExists('images/$customSkin.png', IMAGE)) noteSkin = customSkin;
+			if(Paths.fileExists('images/$customSkin.png')) noteSkin = customSkin;
 			imagesToPrepare.push(noteSkin);
 			//
 
@@ -490,12 +491,12 @@ class LoadingState extends MusicBeatState
 			preloadCharacter(player1, prefixVocals);
 			if (!dontPreloadDefaultVoices && prefixVocals != null)
 			{
-				if(Paths.fileExists('$prefixVocals-Player.${Paths.SOUND_EXT}', SOUND, false, 'songs') && Paths.fileExists('$prefixVocals-Opponent.${Paths.SOUND_EXT}', SOUND, false, 'songs'))
+				if(Paths.fileExists('$prefixVocals-Player.${Paths.SOUND_EXT}', 'songs', true) && Paths.fileExists('$prefixVocals-Opponent.${Paths.SOUND_EXT}', 'songs', true))
 				{
 					songsToPrepare.push('$prefixVocals-Player');
 					songsToPrepare.push('$prefixVocals-Opponent');
 				}
-				else if(Paths.fileExists('$prefixVocals.${Paths.SOUND_EXT}', SOUND, false, 'songs'))
+				else if(Paths.fileExists('$prefixVocals.${Paths.SOUND_EXT}', 'songs', true))
 					songsToPrepare.push(prefixVocals);
 			}
 
@@ -574,7 +575,7 @@ class LoadingState extends MusicBeatState
 
 			//trace('attempting on $prefix: $myKey');
 			var doTrace:Bool = false;
-			if(member.endsWith('/') || (!Paths.fileExists(myKey, type, false, parentFolder) && (doTrace = true)))
+			if(member.endsWith('/') || (!Paths.fileExists(myKey, parentFolder, true) && (doTrace = true)))
 			{
 				arr.remove(member);
 				if(doTrace) trace('Removed invalid $prefix: $member');
@@ -666,7 +667,7 @@ class LoadingState extends MusicBeatState
 					var st:String = '$i';
 					if(i == 0) st = '';
 	
-					if(Paths.fileExists('images/$img/spritemap$st.png', IMAGE))
+					if(Paths.fileExists('images/$img/spritemap$st.png'))
 					{
 						//trace('found Sprite PNG');
 						imagesToPrepare.push('$img/spritemap$st');
@@ -693,13 +694,13 @@ class LoadingState extends MusicBeatState
 		var file:String = Paths.getPath(Language.getFileTranslation(key) + '.${Paths.SOUND_EXT}', SOUND, path, modsAllowed);
 
 		//trace('precaching sound: $file');
-		if(!Paths.currentTrackedSounds.exists(file))
+		if(!FunkinAssets.cache.currentTrackedSounds.exists(file))
 		{
 			if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, SOUND))
 			{
 				var sound:Sound = #if sys Sound.fromFile(file) #else OpenFlAssets.getSound(file, false) #end;
 				mutex.acquire();
-				Paths.currentTrackedSounds.set(file, sound);
+				FunkinAssets.cache.currentTrackedSounds.set(file, sound);
 				mutex.release();
 			}
 			else if (beepOnNull)
@@ -710,10 +711,10 @@ class LoadingState extends MusicBeatState
 			}
 		}
 		mutex.acquire();
-		Paths.localTrackedAssets.push(file);
+		FunkinAssets.cache.localTrackedAssets.push(file);
 		mutex.release();
 
-		return Paths.currentTrackedSounds.get(file);
+		return FunkinAssets.cache.currentTrackedSounds.get(file);
 	}
 
 	// thread safe sound loader
@@ -724,7 +725,7 @@ class LoadingState extends MusicBeatState
 			#if TRANSLATIONS_ALLOWED requestKey = Language.getFileTranslation(requestKey); #end
 			if(requestKey.lastIndexOf('.') < 0) requestKey += '.png';
 
-			if (!Paths.currentTrackedAssets.exists(requestKey))
+			if (!FunkinAssets.cache.currentTrackedGraphics.exists(requestKey))
 			{
 				var file:String = Paths.getPath(requestKey, IMAGE);
 				if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, IMAGE))
@@ -744,7 +745,7 @@ class LoadingState extends MusicBeatState
 				else trace('no such image $key exists');
 			}
 
-			return Paths.currentTrackedAssets.get(requestKey).bitmap;
+			return FunkinAssets.cache.currentTrackedGraphics.get(requestKey).bitmap;
 		}
 		catch(e:haxe.Exception)
 		{
