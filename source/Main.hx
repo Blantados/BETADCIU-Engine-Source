@@ -181,6 +181,7 @@ class Main extends Sprite
 		
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
+		#if cpp untyped __global__.__hxcpp_set_critical_error_handler(onCriticalError); #end
 		#end
 
 		#if DISCORD_ALLOWED
@@ -216,8 +217,10 @@ class Main extends Sprite
 
 	// Code was entirely made by sqirra-rng for their fnf engine named "Izzy Engine", big props to them!!!
 	// very cool person for real they don't get enough credit for their work
+	public static var handlingCrash:Bool = false;
 	#if CRASH_HANDLER
-	function onCrash(e:UncaughtErrorEvent):Void
+	static function onCriticalError(message:String):Void throw message;
+	function onCrash(e:UncaughtErrorEvent):Void // Crash Handler written by: sqirra-rng | i removed from the log to not bloat the fallback state
 	{
 		var errMsg:String = "";
 		var path:String;
@@ -229,38 +232,34 @@ class Main extends Sprite
 
 		path = "./crash/" + "PsychEngine_" + dateNow + ".txt";
 
-		for (stackItem in callStack)
-		{
-			switch (stackItem)
-			{
-				case FilePos(s, file, line, column):
-					errMsg += file + " (line " + line + ")\n";
-				default:
-					Sys.println(stackItem);
+		for (stackItem in callStack) {
+			switch (stackItem) {
+				case FilePos(s, file, line, column): errMsg += file + " (line " + line + ")\n";
+				default: Sys.println(stackItem);
 			}
 		}
 
 		errMsg += "\nUncaught Error: " + e.error;
-		// remove if you're modding and want the crash log message to contain the link
-		// please remember to actually modify the link for the github page to report the issues to.
-		#if officialBuild
-		errMsg += "\nPlease report this error to the GitHub page: https://github.com/ShadowMario/FNF-PsychEngine";
-		#end
-		errMsg += "\n\n> Crash Handler written by: sqirra-rng";
 
-		if (!FileSystem.exists("./crash/"))
-			FileSystem.createDirectory("./crash/");
-
-		File.saveContent(path, errMsg + "\n");
-
+		if (!FileSystem.exists("./crash/")) FileSystem.createDirectory("./crash/");
 		Sys.println(errMsg);
-		Sys.println("Crash dump saved in " + Path.normalize(path));
 
-		Application.current.window.alert(errMsg, "Error!");
-		#if DISCORD_ALLOWED
-		DiscordClient.shutdown();
-		#end
-		Sys.exit(1);
+		if (handlingCrash) { // closing when multiple crashes happen to prevent freezing
+			File.saveContent(path, errMsg + "\n");
+			Sys.println("Crash dump saved in " + Path.normalize(path));
+
+			Application.current.window.alert(errMsg, "Error!");
+			#if DISCORD_ALLOWEDDiscordClient.shutdown(); #end
+			Sys.exit(1);
+		}
+		handlingCrash = true;
+
+		e.preventDefault();
+		e.stopImmediatePropagation();
+
+		if (FlxG.sound.music != null) FlxG.sound.music.stop();
+		FlxTransitionableState.skipNextTransIn = true;
+		FlxG.switchState(new FallbackState(errMsg, () -> FlxG.switchState(() -> new states.MainMenuState())));
 	}
 	#end
 

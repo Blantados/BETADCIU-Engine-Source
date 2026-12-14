@@ -138,7 +138,9 @@ class FreeplayState extends MusicBeatState
 		#end
 
 		if(WeekData.weeksList.length < 1) {
-			noWeeksPopUp();
+			if (FlxG.sound.music != null) FlxG.sound.music.stop();
+			FlxTransitionableState.skipNextTransIn = true;
+			FlxG.switchState(new FallbackState("Cannot load freeplay as there are no weeks loaded\nPress 7 on the main menu to access the editor.", () -> FlxG.switchState(() -> new states.MainMenuState())));
 			return;
 		}
 		loadWeeks();
@@ -146,9 +148,9 @@ class FreeplayState extends MusicBeatState
 		// testing a saved tab system - update: it worked!
 		// TODO: find a way to precache the tabs
 		if (FlxG.save.data.freeplayTab == null) FlxG.save.data.freeplayTab = 0;
-		currentTab = FlxG.save.data.freeplayTab;
-		currentTab = Std.int(FlxMath.wrap(currentTab, 0, 2));
-
+		currentTab = findTab(Std.int(FlxG.save.data.freeplayTab), 1);
+		
+		setTabFlags();
 		loadSongs((_weeksByTab.get(currentTab) != null ? _weeksByTab.get(currentTab) : []));
 
 		buildBackground(); // making this to debloat 'create()' a bit
@@ -168,24 +170,9 @@ class FreeplayState extends MusicBeatState
 		super.create();
 	}
 
-	private function noWeeksPopUp():Void
-	{
-		FlxTransitionableState.skipNextTransIn = true;
-		persistentUpdate = false;
-
-		var errorMsg:String = "NO WEEKS ADDED FOR FREEPLAY\n\n"
-			+ "Press ACCEPT to go to the Week Editor Menu.\n"
-			+ "Press BACK to return to Main Menu.";
-
-		MusicBeatState.switchState(new states.ErrorState(errorMsg,
-			function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
-			function() MusicBeatState.switchState(new states.MainMenuState())
-		));
-	}
-
 	override function closeSubState()
 	{
-		changeSelection(0, false);
+		if (songs.length > 0) changeSelection(0, false);
 		persistentUpdate = true;
 		super.closeSubState();
 	}
@@ -228,7 +215,7 @@ class FreeplayState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		if(WeekData.weeksList.length < 1)
+		if(WeekData.weeksList.length < 1 || songs.length == 0)
 			return;
 
 		if (FlxG.sound.music.volume < 0.7)
@@ -268,6 +255,10 @@ class FreeplayState extends MusicBeatState
 				case 1: txtCompletion.offset.x = -24;
 				default: txtCompletion.offset.x = 0;
 			}
+
+			if (canMove && FlxG.keys.justPressed.TAB) {
+				changeTabs(FlxG.keys.pressed.SHIFT ? true : false);
+			}
 			
 			if(songs.length > 1)
 			{
@@ -303,10 +294,6 @@ class FreeplayState extends MusicBeatState
 
 					if(holdTime > 0.5 && checkNewHold - checkLastHold > 0)
 						changeSelection((checkNewHold - checkLastHold) * (controls.UI_UP ? -shiftMult : shiftMult));
-				}
-
-				if (FlxG.keys.justPressed.TAB) {
-					changeTabs(FlxG.keys.pressed.SHIFT ? true : false);
 				}
 
 				if(FlxG.mouse.wheel != 0)
@@ -454,6 +441,11 @@ class FreeplayState extends MusicBeatState
 	}
 
 	function changeTabs(reverse:Bool) {
+		var step:Int = reverse ? -1 : 1;
+		var nextTab:Int = findTab(currentTab + step, step);
+		if (nextTab == -1 || nextTab == currentTab) return;
+		currentTab = nextTab;
+
 		for (capsule in grpSongs.members) {
 			capsule.kill();
 			capsule.destroy();
@@ -462,24 +454,12 @@ class FreeplayState extends MusicBeatState
 		songs.resize(0);
 		_lastVisibles = [];
 
-		var tabToGo:String = "";
-
-		currentTab += reverse ? -1 : 1;
-		currentTab = Std.int(FlxMath.wrap(currentTab, 0, 2));
-
-		PlayState.isBETADCIU = false;
-		PlayState.isBonus = false;
-		var arrToRead = _weeks;
-		switch (currentTab) {
-			case 0: tabToGo = "FREEPLAY";
-			case 1: tabToGo = "BETADCIU"; PlayState.isBETADCIU = true; arrToRead = _betadciuWeeks;
-			case 2: tabToGo = "BONUS"; PlayState.isBonus = true; arrToRead = _bonusWeeks;
-		}
-
-		topLeftCornerText.text = tabToGo;
+		setTabFlags();
+		topLeftCornerText.text = ["FREEPLAY", "BETADCIU", "BONUS"][currentTab];
 		FlxG.save.data.freeplayTab = currentTab;
 
-		loadSongs(arrToRead);
+		loadSongs(_weeksByTab.get(currentTab));
+		
 		if (songs.length == 0) return;
 		createCapsules();
 		
@@ -934,6 +914,9 @@ class FreeplayState extends MusicBeatState
 		tabSelectHint.color = 0xFF5F5F5F;
 		add(tabSelectHint);
 
+		var nextTab:Int = findTab(currentTab + 1, 1);
+		if (nextTab == -1 || nextTab == currentTab) tabSelectHint.visible = false;
+
 		ostName = new FlxText(8, 8, FlxG.width - 8 - 8, "OFFICIAL OST", 48);
 		ostName.font = Paths.font('vcr.ttf');
 		ostName.alignment = RIGHT;
@@ -970,6 +953,19 @@ class FreeplayState extends MusicBeatState
 		bottomText.setFormat(Paths.font("vcr.ttf"), size, FlxColor.WHITE, CENTER);
 		bottomText.scrollFactor.set();
 		add(bottomText);
+	}
+
+	private function findTab(from:Int, step:Int):Int {
+		for (i in 0...3) {
+			var tab:Int = FlxMath.wrap(from + step * i, 0, 2);
+			for (entry in _weeksByTab.get(tab)) if (entry.week.songs.length > 0) return tab;
+		}
+		return -1;
+	}
+
+	private function setTabFlags():Void {
+		PlayState.isBETADCIU = (currentTab == 1);
+		PlayState.isBonus = (currentTab == 2);
 	}
 
 	override function destroy():Void

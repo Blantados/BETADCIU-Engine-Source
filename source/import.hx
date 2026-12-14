@@ -38,6 +38,7 @@ import backend.system.sound.FunkinSound;
 import backend.ui.*; //Psych-UI
 
 import funkin.FunkinAssets;
+import funkin.backend.FallbackState;
 
 import objects.Alphabet;
 import objects.BGSprite;

@@ -50,6 +50,13 @@ class Paths
 
 	private static var _previousErrorMessage:String = ""; // No more spammed errors
 
+	/**
+	 * Default font used by the game for most things.
+	 * 
+	 * Can be changed
+	 */
+	public static var DEFAULT_FONT:String = 'vcr.ttf';
+
 	@:allow(funkin.backend.FunkinCache)
 	static var tempAtlasFramesCache:Map<String, FlxAtlasFrames> = []; // maybe instead of this make a txt cache ?
 
@@ -380,8 +387,8 @@ class Paths
 	public static function findFileWithExts(key:String, exts:Array<String>, ?parentFolder:String, checkMods:Bool = true):String
 	{
 		for (ext in exts)
-		{
-			final joined = getPath('$key.$ext', parentFolder, checkMods);
+		{	// REMEMBER TO REMOVE THIS WHEN I KILL THE SHARED FOLDER -- and yeah, fixing on sounds for now
+			final joined = getPath('$key.$ext', SOUND, parentFolder, checkMods);
 			if (FunkinAssets.exists(joined)) return joined;
 		}
 		

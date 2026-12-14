@@ -2963,7 +2963,7 @@ class PlayState extends MusicBeatState
 				#if DISCORD_ALLOWED DiscordClient.resetClientID(); #end
 
 				canResync = false;
-				if (canDoSticker) openSubState(new substates.StickerSubState(null, (sticker) -> new FreeplayState(sticker)));
+				if (canDoSticker && WeekData.getCurrentWeek() != null) openSubState(new substates.StickerSubState(null, (sticker) -> new FreeplayState(sticker)));
 				else MusicBeatState.switchState(new FreeplayState());
 				// FlxG.sound.playMusic(Paths.music('freakyMenu'));
 				changedDifficulty = false;

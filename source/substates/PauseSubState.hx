@@ -329,7 +329,7 @@ class PauseSubState extends MusicBeatSubstate
 					if (PlayState.isStoryMode)
 						MusicBeatState.switchState(new StoryMenuState()); // how much time was this missing???
 					else {
-						if (PlayState.instance.canDoSticker) openSubState(new substates.StickerSubState(null, (sticker) -> new FreeplayState(sticker)));
+						if (PlayState.instance.canDoSticker && WeekData.getCurrentWeek() != null) openSubState(new substates.StickerSubState(null, (sticker) -> new FreeplayState(sticker)));
 						else MusicBeatState.switchState(new FreeplayState());
 					}
 					

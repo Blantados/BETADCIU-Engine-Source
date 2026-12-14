@@ -66,9 +66,7 @@ class StoryMenuState extends MusicBeatState
 		{
 			FlxTransitionableState.skipNextTransIn = true;
 			persistentUpdate = false;
-			MusicBeatState.switchState(new states.ErrorState("NO WEEKS ADDED FOR STORY MODE\n\nPress ACCEPT to go to the Week Editor Menu.\nPress BACK to return to Main Menu.",
-				function() MusicBeatState.switchState(new states.editors.WeekEditorState()),
-				function() MusicBeatState.switchState(new states.MainMenuState())));
+			FlxG.switchState(new FallbackState("Cannot load Story Mode as there are no weeks loaded\nPress 7 on the main menu to access the editor.", () -> FlxG.switchState(() -> new states.MainMenuState())));
 			return;
 		}
 
