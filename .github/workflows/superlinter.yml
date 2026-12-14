@@ -62,6 +62,7 @@ jobs:
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/ndll
           }
           Run haxelib path lime
+          $env:CL = '/std:c++20'
           Run haxelib run lime rebuild cpp -release
 
       - name: Compile build
