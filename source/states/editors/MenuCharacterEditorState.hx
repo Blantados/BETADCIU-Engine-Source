@@ -168,7 +168,11 @@ class MenuCharacterEditorState extends MusicBeatState implements PsychUIEventHan
 		var char:MenuCharacter = grpWeekCharacters.members[characterTypeRadio.checked];
 
 		char.alpha = 1;
-		char.frames = Paths.getSparrowAtlas('menucharacters/' + characterFile.image);
+		
+		var key:String = 'menus/menucharacters/menu_${characterFile.image}';
+		if (!FunkinAssets.exists(Paths.getPath('images/$key.png', null, true))) key = 'menucharacters/menu_${characterFile.image}';
+		char.frames = Paths.getSparrowAtlas(key);
+
 		char.animation.addByPrefix('idle', characterFile.idle_anim, 24);
 		if(characterTypeRadio.checked == 1) char.animation.addByPrefix('confirm', characterFile.confirm_anim, 24, false);
 		char.flipX = (characterFile.flipX == true);

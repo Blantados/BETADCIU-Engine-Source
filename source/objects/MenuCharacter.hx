@@ -46,16 +46,10 @@ class MenuCharacter extends FlxSprite
 				visible = false;
 				dontPlayAnim = true;
 			default:
-				var characterPath:String = 'images/menucharacters/' + character + '.json';
-
-				var path:String = Paths.getPath(characterPath, TEXT);
-				#if MODS_ALLOWED
-				if (!FileSystem.exists(path))
-				#else
-				if (!Assets.exists(path))
-				#end
+				var path:String = findFile(character + '.json');
+				if (path == null)
 				{
-					path = Paths.getSharedPath('characters/' + DEFAULT_CHARACTER + '.json'); //If a character couldn't be found, change him to BF just to prevent a crash
+					path = findFile(DEFAULT_CHARACTER + '.json');
 					color = FlxColor.BLACK;
 					alpha = 0.6;
 				}
@@ -74,7 +68,15 @@ class MenuCharacter extends FlxSprite
 					trace('Error loading menu character file of "$character": $e');
 				}
 
-				frames = Paths.getSparrowAtlas('menucharacters/' + charFile.image);
+				if (charFile == null)
+				{
+					visible = false;
+					return;
+				}
+
+				final imagePath:String = findFile(charFile.image + '.png');
+				final imageFolder:String = (imagePath != null && imagePath.indexOf('images/menus/') != -1) ? 'menus/menucharacters/' : 'menucharacters/';
+				frames = Paths.getSparrowAtlas(imageFolder + charFile.image);
 				animation.addByPrefix('idle', charFile.idle_anim, 24);
 
 				var confirmAnim:String = charFile.confirm_anim;
@@ -96,5 +98,25 @@ class MenuCharacter extends FlxSprite
 
 				antialiasing = (charFile.antialiasing != false && ClientPrefs.data.antialiasing);
 		}
+	}
+
+	private static function findFile(file:String):String {
+		final folders:Array<String> = ['images/menus/menucharacters/', 'images/menucharacters/'];
+
+		#if MODS_ALLOWED
+		for (folder in folders)
+		{
+			final path:String = Paths.modFolders(folder + file);
+			if (FileSystem.exists(path)) return path;
+		}
+		#end
+
+		for (folder in folders)
+		{
+			final path:String = Paths.getPath(folder + file, null, true);
+			if (FunkinAssets.exists(path)) return path;
+		}
+
+		return null;
 	}
 }

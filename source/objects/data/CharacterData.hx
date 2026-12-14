@@ -22,7 +22,7 @@ class CharacterParser
 		
 		if (!FunkinAssets.exists(path)) path = Paths.findFileWithExts('characters/$id', ['json', 'xml']);
 		
-		if (!FunkinAssets.exists(path)) path = Paths.getSharedPath('characters/${Character.DEFAULT_CHARACTER}.json');
+		if (!FunkinAssets.exists(path)) path = Paths.getCorePath('characters/${Character.DEFAULT_CHARACTER}.json');
 		
 		return path;
 	}

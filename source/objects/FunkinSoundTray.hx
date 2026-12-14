@@ -28,7 +28,7 @@ class FunkinSoundTray extends FlxSoundTray
 		super();
 		removeChildren();
 
-		var bg:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("images/soundtray/volumebox.png", true)));
+		var bg:Bitmap = new Bitmap(FunkinAssets.getBitmapData(Paths.getPath('images/soundtray/volumebox.png')));
 		bg.scaleX = graphicScale;
 		bg.scaleY = graphicScale;
 		bg.smoothing = true;
@@ -38,7 +38,7 @@ class FunkinSoundTray extends FlxSoundTray
 		visible = false;
 
 		// makes an alpha'd version of all the bars (bar_10.png)
-		var backingBar:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("images/soundtray/bars_10.png", true)));
+		var backingBar:Bitmap = new Bitmap(FunkinAssets.getBitmapData(Paths.getPath('images/soundtray/bars_10.png')));
 		backingBar.x = 9;
 		backingBar.y = 5;
 		backingBar.scaleX = graphicScale;
@@ -55,7 +55,7 @@ class FunkinSoundTray extends FlxSoundTray
 		// we are trying to get assets bars_1-10
 		for (i in 1...11)
 		{
-			var bar:Bitmap = new Bitmap(Assets.getBitmapData(Paths.getPath("images/soundtray/bars_" + i + ".png", true)));
+			var bar:Bitmap = new Bitmap(FunkinAssets.getBitmapData(Paths.getPath('images/soundtray/bars_$i.png')));
 			bar.x = 9;
 			bar.y = 5;
 			bar.scaleX = graphicScale;
@@ -68,9 +68,9 @@ class FunkinSoundTray extends FlxSoundTray
 		screenCenter();
 		y = -height - 10;
 
-		volumeUpSound = Paths.getPath("sounds/soundtray/Volup.ogg", true);
-		volumeDownSound = Paths.getPath("sounds/soundtray/Voldown.ogg", true);
-		volumeMaxSound = Paths.getPath("sounds/soundtray/VolMAX.ogg", true);
+		volumeUpSound = 'soundtray/Volup';
+		volumeDownSound = 'soundtray/Voldown';
+		volumeMaxSound = 'soundtray/VolMAX';
 	}
 
 	override public function update(ms:Float):Void
@@ -128,7 +128,7 @@ class FunkinSoundTray extends FlxSoundTray
 		{
 		// This is a String currently, but there is or was a Flixel PR to change this to a FlxSound or a Sound bject
 		var sound:Null<String> = FlxG.sound.volume == 1 ? volumeMaxSound : (up ? volumeUpSound : volumeDownSound);
-		if (sound != null) FlxG.sound.play(sound);
+		if (sound != null) FlxG.sound.play(Paths.sound(sound, false));
 		}
 	}
 

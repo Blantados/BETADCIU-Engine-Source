@@ -49,30 +49,20 @@
     <setenv name="HAXEPATH" value="./"/>
 
 	<set name="BUILD_DIR" value="export/debug" if="debug" />
-	<set name="BUILD_DIR" value="export/officialBetadciuBuild" if="officialBetadciuBuild" />
 	<set name="BUILD_DIR" value="export/release" unless="debug" />
 	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
 
 	<!-- Assets -->
-	<assets path="assets/fonts" />
-	<assets path="assets/shared"        exclude="*.ogg" if="web"/>
-	<assets path="assets/shared"        exclude="*.mp3" unless="web"/>
-	<assets path="assets/embed"         exclude="*.ogg" if="web" embed="true"/>
-	<assets path="assets/embed"         exclude="*.mp3" unless="web" embed="true"/>
-	<assets path="assets/videos"        if="VIDEOS_ALLOWED"/>
-	<assets path="assets/songs"         exclude="*.ogg" if="web"/>
-	<assets path="assets/songs"         exclude="*.mp3" unless="web"/>
-	<assets path="assets/week_assets"   rename="assets" exclude="*.ogg" if="web"/>
-	<assets path="assets/week_assets"   rename="assets" exclude="*.mp3" unless="web"/>
+	<assets path="assets/embeds" rename="assets" embed="true"/>
+	<assets path="assets/game" rename="assets"/>
 
-	<section if="TRANSLATIONS_ALLOWED">
+	<!-- <section if="TRANSLATIONS_ALLOWED">
 		<assets path="assets/translations" rename="assets" exclude="*.ogg" if="web"/>
 		<assets path="assets/translations" rename="assets" exclude="*.mp3"  unless="web"/>
-	</section>
+	</section> -->
 
 	<section if="ESSENTIAL_COVER_FILES">
-		<assets path="assets/essential_cover_files" rename="assets" exclude="*.ogg" if="web"/>
-		<assets path="assets/essential_cover_files" rename="assets" exclude="*.mp3"  unless="web"/>
+		<assets path="assets/essential_cover_files" rename="assets"/>
 	</section>
 
 	<section if="MODS_ALLOWED">

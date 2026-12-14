@@ -456,7 +456,7 @@ class PlayState extends MusicBeatState
 		
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		// "SCRIPTS FOLDER" SCRIPTS
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'scripts/'))
+		for (folder in Mods.directoriesWithFile(Paths.getCorePath(), 'scripts/'))
 			for (file in FileSystem.readDirectory(folder))
 			{
 				#if LUA_ALLOWED
@@ -629,7 +629,7 @@ class PlayState extends MusicBeatState
 
 		// SONG SPECIFIC SCRIPTS
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'data/$songName/'))
+		for (folder in Mods.directoriesWithFile(Paths.getCorePath(), 'data/$songName/'))
 			for (file in FileSystem.readDirectory(folder))
 			{
 				#if LUA_ALLOWED
@@ -873,12 +873,12 @@ class PlayState extends MusicBeatState
 		}
 		else
 		{
-			luaFile = Paths.getSharedPath(luaFile);
+			luaFile = Paths.getCorePath(luaFile);
 			if(FileSystem.exists(luaFile))
 				doPush = true;
 		}
 		#else
-		luaFile = Paths.getSharedPath(luaFile);
+		luaFile = Paths.getCorePath(luaFile);
 		if(Assets.exists(luaFile)) doPush = true;
 		#end
 
@@ -910,7 +910,7 @@ class PlayState extends MusicBeatState
 		else
 		#end
 		{
-			scriptFile = Paths.getSharedPath(scriptFile);
+			scriptFile = Paths.getCorePath(scriptFile);
 			if(FileSystem.exists(scriptFile))
 				doPush = true;
 		}
@@ -1508,7 +1508,7 @@ class PlayState extends MusicBeatState
 					? "Player"
 					: boyfriend.vocalsFile;
 
-				var testPath = Paths.getPath('songs/${songData.song}/Voices-' + baseName + voiceStateFinal + '.ogg');
+				var testPath = Paths.getPath('songs/${songData.song}/Voices-' + baseName + voiceStateFinal + '.ogg', null, true);
 
 				var playerVocals = FileSystem.exists(testPath)
 					? Paths.voices(songData.song, baseName + voiceStateFinal)
@@ -1521,7 +1521,7 @@ class PlayState extends MusicBeatState
 					? "Opponent"
 					: dad.vocalsFile;
 
-				testPath = Paths.getPath('songs/${songData.song}/Voices-' + baseName + voiceStateFinal + '.ogg');
+				testPath = Paths.getPath('songs/${songData.song}/Voices-' + baseName + voiceStateFinal + '.ogg', null, true);
 
 				var oppVocals = FileSystem.exists(testPath)
 					? Paths.voices(songData.song, baseName + voiceStateFinal)
@@ -3948,11 +3948,11 @@ class PlayState extends MusicBeatState
 		#if MODS_ALLOWED
 		var luaToLoad:String = Paths.modFolders(luaFile);
 		if(!FileSystem.exists(luaToLoad))
-			luaToLoad = Paths.getSharedPath(luaFile);
+			luaToLoad = Paths.getCorePath(luaFile);
 
 		if(FileSystem.exists(luaToLoad))
 		#elseif sys
-		var luaToLoad:String = Paths.getSharedPath(luaFile);
+		var luaToLoad:String = Paths.getCorePath(luaFile);
 		if(OpenFlAssets.exists(luaToLoad))
 		#end
 		{
@@ -3970,11 +3970,11 @@ class PlayState extends MusicBeatState
 		#if MODS_ALLOWED
 		var luaToLoad:String = Paths.modFolders(luaFile);
 		if(!FileSystem.exists(luaToLoad))
-			luaToLoad = Paths.getSharedPath(luaFile);
+			luaToLoad = Paths.getCorePath(luaFile);
 
 		if(FileSystem.exists(luaToLoad))
 		#elseif sys
-		var luaToLoad:String = Paths.getSharedPath(luaFile);
+		var luaToLoad:String = Paths.getCorePath(luaFile);
 		if(OpenFlAssets.exists(luaToLoad))
 		#end
 		{
@@ -3997,11 +3997,11 @@ class PlayState extends MusicBeatState
 		#if MODS_ALLOWED
 		var luaToLoad:String = Paths.modFolders(luaFile);
 		if(!FileSystem.exists(luaToLoad))
-			luaToLoad = Paths.getSharedPath(luaFile);
+			luaToLoad = Paths.getCorePath(luaFile);
 
 		if(FileSystem.exists(luaToLoad))
 		#elseif sys
-		var luaToLoad:String = Paths.getSharedPath(luaFile);
+		var luaToLoad:String = Paths.getCorePath(luaFile);
 		if(OpenFlAssets.exists(luaToLoad))
 		#end
 		{
@@ -4024,9 +4024,9 @@ class PlayState extends MusicBeatState
 		#if MODS_ALLOWED
 		var scriptToLoad:String = Paths.modFolders(scriptFile);
 		if(!FileSystem.exists(scriptToLoad))
-			scriptToLoad = Paths.getSharedPath(scriptFile);
+			scriptToLoad = Paths.getCorePath(scriptFile);
 		#else
-		var scriptToLoad:String = Paths.getSharedPath(scriptFile);
+		var scriptToLoad:String = Paths.getCorePath(scriptFile);
 		#end
 
 		if(FileSystem.exists(scriptToLoad))
@@ -4044,9 +4044,9 @@ class PlayState extends MusicBeatState
 			#if MODS_ALLOWED
 			var scriptToLoad:String = Paths.modFolders(scriptFile);
 			if(!FileSystem.exists(scriptToLoad))
-				scriptToLoad = Paths.getSharedPath(scriptFile);
+				scriptToLoad = Paths.getCorePath(scriptFile);
 			#else
-			var scriptToLoad:String = Paths.getSharedPath(scriptFile);
+			var scriptToLoad:String = Paths.getCorePath(scriptFile);
 			#end
 	
 			if(FileSystem.exists(scriptToLoad))
@@ -4068,9 +4068,9 @@ class PlayState extends MusicBeatState
 		#if MODS_ALLOWED
 		var scriptToLoad:String = Paths.modFolders(scriptFile);
 		if(!FileSystem.exists(scriptToLoad))
-			scriptToLoad = Paths.getSharedPath(scriptFile);
+			scriptToLoad = Paths.getCorePath(scriptFile);
 		#else
-		var scriptToLoad:String = Paths.getSharedPath(scriptFile);
+		var scriptToLoad:String = Paths.getCorePath(scriptFile);
 		#end
 
 		if(FileSystem.exists(scriptToLoad))
@@ -4360,7 +4360,7 @@ class PlayState extends MusicBeatState
 			return true;
 		}
 
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'shaders/'))
+		for (folder in Mods.directoriesWithFile(Paths.getCorePath(), 'shaders/'))
 		{
 			var frag:String = folder + name + '.frag';
 			var vert:String = folder + name + '.vert';

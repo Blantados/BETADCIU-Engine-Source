@@ -378,13 +378,13 @@ class ModpackMakerState extends MusicBeatState {
 
 
     private function loadCharacterFile(characterId:String):CharacterInfo {
-        var path = Paths.getPath('images/characters/jsons/' + characterId + '.json', TEXT);
+        var path = Paths.getPath('images/characters/jsons/' + characterId + '.json');
         #if MODS_ALLOWED
         if (FileSystem.exists(Paths.modFolders('characters/' + characterId + '.json')) || Assets.exists(Paths.modFolders('characters/' + characterId + '.json')))
             path = Paths.modFolders('characters/' + characterId + '.json');
         #end
         if (!FileSystem.exists(path) && !Assets.exists(path)) {
-            path = Paths.getPath('images/characters/jsons/' + Character.DEFAULT_CHARACTER + ".json", TEXT);
+            path = Paths.getPath('images/characters/jsons/' + Character.DEFAULT_CHARACTER + ".json");
         }
         var rawJson = FileSystem.exists(path) ? File.getContent(path) : Assets.getText(path);
         return cast Json.parse(rawJson);

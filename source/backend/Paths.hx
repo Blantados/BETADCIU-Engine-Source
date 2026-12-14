@@ -26,6 +26,12 @@ import backend.Mods;
 @:access(openfl.display.BitmapData)
 class Paths
 {
+
+	/**
+	 * Primary asset directory
+	 */
+	public static inline final CORE_DIRECTORY = #if ASSET_REDIRECT 'assets/game' #else 'assets' #end;
+
 	inline public static var SOUND_EXT = "ogg";
 	inline public static var VIDEO_EXT = "mp4";
 
@@ -60,76 +66,78 @@ class Paths
 	@:allow(funkin.backend.FunkinCache)
 	static var tempAtlasFramesCache:Map<String, FlxAtlasFrames> = []; // maybe instead of this make a txt cache ?
 
-	static public var currentLevel:String;
+	static public var currentLevel:Null<String> = null;
 	static public function setCurrentLevel(name:String)
-		currentLevel = name.toLowerCase();
+		currentLevel = (name != null) ? name.toLowerCase() : null;
 
-
-	// TODO: Update this
-	public static function getPath(file:String, ?type:AssetType = TEXT, ?parentfolder:String, ?modsAllowed:Bool = true):String
+	/**
+	 * Primary function used for pathing. In order it will check (Primary Mod Directory, Mods directory, Assets directory)
+	 * @param file The Path to the file. extension included.
+	 * @param parentFolder Parent folder to the file
+	 * @param checkMods If true, will search through Mod directories
+	 * @return The path to the file.
+	 */
+	public static function getPath(file:String, ?parentFolder:String, checkMods:Bool = false):String
 	{
+		if (parentFolder != null) file = '$parentFolder/$file';
+		
 		#if MODS_ALLOWED
-		if(modsAllowed)
+		if (checkMods)
 		{
-			var customFile:String = file;
-			if (parentfolder != null) customFile = '$parentfolder/$file';
-
-			var modded:String = modFolders(customFile);
-			if(FileSystem.exists(modded)) return modded;
+			final modPath:String = modFolders(file);
+			
+			if (FileSystem.exists(modPath)) return modPath;
 		}
 		#end
+		
+		#if ASSET_REDIRECT
+		final embedPath = getCorePath().replace(CORE_DIRECTORY, trail + 'assets/embeds') + file;
+		if (FunkinAssets.exists(embedPath)) return embedPath;
+		#end
 
-		if (parentfolder != null)
-			return getFolderPath(file, parentfolder);
+		if (parentFolder == null) {
+			if (currentLevel != null && currentLevel.length > 0)
+			{
+				final levelPath:String = getCorePath('$currentLevel/$file');
+				if (FunkinAssets.exists(levelPath)) return levelPath;
+			}
 
-		if (currentLevel != null && currentLevel != 'shared')
-		{
-			var levelPath = getFolderPath(file, currentLevel);
-			if (OpenFlAssets.exists(levelPath, type))
-				return levelPath;
 		}
-
-        var sharedPath:String = getSharedPath(file);
-        if (OpenFlAssets.exists(sharedPath, type)) return sharedPath;
-
-        var preloadPath:String = getPreloadPath(file);
-        if (OpenFlAssets.exists(preloadPath, type)) return preloadPath;
-
-		return getSharedPath(file); // idk if returning the getPreloadPath as a default thing would conflict with anything, so i'll keep returning this
+		
+		return getCorePath(file);
 	}
 
-	inline public static function getPreloadPath(file:String = "")
+	/**
+	 * Inserts the primary asset path to the given file path
+	 */
+	public static inline function getCorePath(file:String = ''):String
 	{
-		return 'assets/$file';
+		return '$CORE_DIRECTORY/$file';
 	}
-
-	inline static public function getFolderPath(file:String, folder = "shared")
-		return 'assets/$folder/$file';
-
-	inline public static function getSharedPath(file:String = '')
-		return 'assets/shared/$file';
 
 	inline static public function txt(key:String, ?folder:String)
-		return getPath('data/$key.txt', TEXT, folder, true);
+		return getPath('data/$key.txt', folder, true);
 
 	inline static public function xml(key:String, ?folder:String)
-		return getPath('data/$key.xml', TEXT, folder, true);
+		return getPath('data/$key.xml', folder, true);
 
 	inline static public function json(key:String, ?folder:String)
-		return getPath('data/$key.json', TEXT, folder, true);
+		return getPath('data/$key.json', folder, true);
 
 	inline static public function shaderFragment(key:String, ?folder:String)
-		return getPath('shaders/$key.frag', TEXT, folder, true);
+		return getPath('shaders/$key.frag', folder, true);
 
 	inline static public function shaderVertex(key:String, ?folder:String)
-		return getPath('shaders/$key.vert', TEXT, folder, true);
+		return getPath('shaders/$key.vert', folder, true);
 
 	inline static public function lua(key:String, ?folder:String)
-		return getPath('$key.lua', TEXT, folder, true);
+		return getPath('$key.lua', folder, true);
 
-	inline static public function file(file:String, type:AssetType = TEXT, ?library:String)
-		return getPath(file, type, library);
-
+	inline static public function getFolderPath(file:String, ?folder:String) {
+		if (folder == null) return 'assets/$file';
+		else return 'assets/$folder/$file';
+	}
+		
 	static public function video(key:String)
 	{
 		#if MODS_ALLOWED
@@ -157,7 +165,7 @@ class Paths
 	inline static public function inst(song:String, ?modsAllowed:Bool = true):Sound {
 		var name = sanitize(song);
 		var songKey:String = '$name/Inst';
-		if (FunkinAssets.isDirectory(getPath('songs/$name/audio', SOUND, null, modsAllowed))) songKey = '$name/audio/Inst';
+		if (FunkinAssets.isDirectory(getPath('songs/$name/audio', null, modsAllowed))) songKey = '$name/audio/Inst';
 		
 		// if (postFix != null) songKey += '-$postFix';
 		
@@ -173,7 +181,7 @@ class Paths
 		var name = sanitize(song);
 		
 		var songKey:String = '$name/Voices';
-		if (FunkinAssets.isDirectory(getPath('songs/$name/audio', SOUND, null, modsAllowed))) songKey = '$name/audio/Voices';
+		if (FunkinAssets.isDirectory(getPath('songs/$name/audio', null, modsAllowed))) songKey = '$name/audio/Voices';
 		
 		if (postFix != null) songKey += '-$postFix';
 		
@@ -192,7 +200,7 @@ class Paths
 	 */
 	public static inline function image(key:String, ?parentFolder:String, allowGPU:Bool = true, checkMods:Bool = true):FlxGraphic
 	{
-		return FunkinAssets.getGraphic(getPath('images/$key.png', IMAGE, parentFolder, checkMods), true, allowGPU);
+		return FunkinAssets.getGraphic(getPath('images/$key.png', parentFolder, checkMods), true, allowGPU);
 	}
 
 	/**
@@ -202,7 +210,7 @@ class Paths
 	 */
 	public static function getTextFromFile(key:String, ?parentFolder:String, checkMods:Bool = true):String
 	{
-		key = getPath(key, TEXT, parentFolder, checkMods);
+		key = getPath(key, parentFolder, checkMods);
 		
 		return FunkinAssets.exists(key) ? FunkinAssets.getContent(key) : '';
 	}
@@ -267,7 +275,7 @@ class Paths
 	 */
 	public static inline function getAtlasFrames(key:String, ?parentFolder:String, allowGPU:Bool = true, checkMods:Bool = true):FlxAtlasFrames
 	{
-		final directPath = getPath('images/$key.png', IMAGE, parentFolder, checkMods).withoutExtension();
+		final directPath = getPath('images/$key.png', parentFolder, checkMods).withoutExtension();
 		
 		final tempFrames = tempAtlasFramesCache.get(directPath);
 		if (tempFrames != null)
@@ -275,9 +283,9 @@ class Paths
 			return tempFrames;
 		}
 		
-		final xmlPath = getPath('images/$key.xml', TEXT, parentFolder, checkMods);
-		final txtPath = getPath('images/$key.txt', TEXT,parentFolder, checkMods);
-		final jsonPath = getPath('images/$key.json', TEXT,parentFolder, checkMods);
+		final xmlPath = getPath('images/$key.xml', parentFolder, checkMods);
+		final txtPath = getPath('images/$key.txt', parentFolder, checkMods);
+		final jsonPath = getPath('images/$key.json', parentFolder, checkMods);
 		
 		final graphic = image(key, parentFolder, allowGPU, checkMods);
 		
@@ -314,14 +322,14 @@ class Paths
 
 	public static inline function getSparrowAtlas(key:String, ?parentFolder:String, ?allowGPU:Bool = true, checkMods:Bool = true):FlxAtlasFrames
 	{
-		final directPath = getPath('images/$key.png', IMAGE, parentFolder, checkMods).withoutExtension();
+		final directPath = getPath('images/$key.png', parentFolder, checkMods).withoutExtension();
 		final tempFrames = tempAtlasFramesCache.get(directPath);
 		if (tempFrames != null)
 		{
 			return tempFrames;
 		}
 		
-		final xmlPath = getPath('images/$key.xml', TEXT, parentFolder, checkMods);
+		final xmlPath = getPath('images/$key.xml', parentFolder, checkMods);
 		@:nullSafety(Off) // until flixel does null safety
 		{
 			final frames = FlxAtlasFrames.fromSparrow(image(key, parentFolder, allowGPU, checkMods), FunkinAssets.exists(xmlPath) ? FunkinAssets.getContent(xmlPath) : null);
@@ -333,17 +341,17 @@ class Paths
 	//same as getSparrowAtlas but checking in the fonts folder
 	public static inline function getFontAtlas(key:String, ?parentFolder:String, ?allowGPU:Bool = true, checkMods:Bool = true):FlxAtlasFrames
 	{
-		final directPath = getPath('fonts/$key.png', IMAGE, parentFolder, checkMods).withoutExtension();
+		final directPath = getPath('fonts/$key.png', parentFolder, checkMods).withoutExtension();
 		final tempFrames = tempAtlasFramesCache.get(directPath);
 		if (tempFrames != null)
 		{
 			return tempFrames;
 		}
 		
-		final xmlPath = getPath('fonts/$key.xml', TEXT, parentFolder, checkMods);
+		final xmlPath = getPath('fonts/$key.xml', parentFolder, checkMods);
 		@:nullSafety(Off) // until flixel does null safety
 		{
-			final frames = FlxAtlasFrames.fromSparrow(FunkinAssets.getGraphic(getPath('fonts/$key.png', IMAGE, parentFolder, checkMods), true, allowGPU), FunkinAssets.exists(xmlPath) ? FunkinAssets.getContent(xmlPath) : null);
+			final frames = FlxAtlasFrames.fromSparrow(FunkinAssets.getGraphic(getPath('fonts/$key.png', parentFolder, checkMods), true, allowGPU), FunkinAssets.exists(xmlPath) ? FunkinAssets.getContent(xmlPath) : null);
 			if (frames != null) tempAtlasFramesCache.set(directPath, frames);
 			return frames;
 		}
@@ -351,14 +359,14 @@ class Paths
 
 	public static inline function getPackerAtlas(key:String, ?parentFolder:String, ?allowGPU:Bool = true, checkMods:Bool = true)
 	{
-		final directPath = getPath('images/$key.png', IMAGE, parentFolder, checkMods).withoutExtension();
+		final directPath = getPath('images/$key.png', parentFolder, checkMods).withoutExtension();
 		final tempFrames = tempAtlasFramesCache.get(directPath);
 		if (tempFrames != null)
 		{
 			return tempFrames;
 		}
 		
-		final txtPath = getPath('images/$key.txt', TEXT, parentFolder, checkMods);
+		final txtPath = getPath('images/$key.txt', parentFolder, checkMods);
 		@:nullSafety(Off) // until flixel does null safety
 		{
 			final frames = FlxAtlasFrames.fromSpriteSheetPacker(image(key, parentFolder, allowGPU, checkMods), FunkinAssets.exists(txtPath) ? FunkinAssets.getContent(txtPath) : null);
@@ -387,8 +395,8 @@ class Paths
 	public static function findFileWithExts(key:String, exts:Array<String>, ?parentFolder:String, checkMods:Bool = true):String
 	{
 		for (ext in exts)
-		{	// REMEMBER TO REMOVE THIS WHEN I KILL THE SHARED FOLDER -- and yeah, fixing on sounds for now
-			final joined = getPath('$key.$ext', SOUND, parentFolder, checkMods);
+		{
+			final joined = getPath('$key.$ext', parentFolder, checkMods);
 			if (FunkinAssets.exists(joined)) return joined;
 		}
 		

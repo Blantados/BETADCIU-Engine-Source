@@ -148,10 +148,7 @@ class FunkinAssets
 		
 		#if (MODS_ALLOWED || ASSET_REDIRECT)
 		if (FileSystem.exists(path)) exists = true;
-		else {
-			path = Paths.getSharedPath(path); // i HAVE to nuke the shared folder system
-			if(FileSystem.exists(path)) exists = true;
-		}
+		else
 		#end
 		if (Assets.exists(path, type)) exists = true;
 		

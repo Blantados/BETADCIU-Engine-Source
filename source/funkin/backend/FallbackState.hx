@@ -16,7 +16,7 @@ class FallbackState extends MusicBeatState
 	
 	override function create()
 	{
-		var bg = new FlxSprite().loadGraphic(Paths.image('uhoh', "embed", true, false));
+		var bg = new FlxSprite().loadGraphic(Paths.image('uhoh'));
         bg.alpha = 0.8;
 		bg.setGraphicSize(FlxG.width, FlxG.height);
 		bg.updateHitbox();

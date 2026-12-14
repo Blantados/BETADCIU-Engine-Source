@@ -290,10 +290,10 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		waveformSprite.visible = false;
 		add(waveformSprite);
 
-		lilStage = new FlxSprite(100, 432).loadGraphic(Paths.image("chartEditor/lilStage"));
+		lilStage = new FlxSprite(100, 432).loadGraphic(Paths.image("editors/buddies/lilStage"));
 		lilStage.scrollFactor.set();
 
-		lilBf = new FlxSprite(100, 432).loadGraphic(Paths.image("chartEditor/lilBf"), true, 300, 256);
+		lilBf = new FlxSprite(100, 432).loadGraphic(Paths.image("editors/buddies/lilBf"), true, 300, 256);
 		lilBf.animation.add("idle", [0, 1], 12, true);
 		lilBf.animation.add("0", [3, 4, 5], 12, false);
 		lilBf.animation.add("1", [6, 7, 8], 12, false);
@@ -306,7 +306,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		}
 		lilBf.scrollFactor.set();
 
-		lilOpp = new FlxSprite(100, 432).loadGraphic(Paths.image("chartEditor/lilOpp"), true, 300, 256);
+		lilOpp = new FlxSprite(100, 432).loadGraphic(Paths.image("editors/buddies/lilOpp"), true, 300, 256);
 		lilOpp.animation.add("idle", [0, 1], 12, true);
 		lilOpp.animation.add("0", [3, 4, 5], 12, false);
 		lilOpp.animation.add("1", [6, 7, 8], 12, false);
@@ -1558,7 +1558,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			
 			// moved from beatHit()
 			if(metronomeStepper.value > 0 && lastBeatHit != curBeat)
-				FlxG.sound.play(Paths.sound('Metronome_Tick'), metronomeStepper.value);
+				FlxG.sound.play(Paths.sound('editors/Metronome_Tick'), metronomeStepper.value);
 
 			lastBeatHit = curBeat;
 		}
@@ -5051,7 +5051,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			}
 		}
 
-		for (directory in Mods.directoriesWithFile(Paths.getSharedPath(), mainFolder))
+		for (directory in Mods.directoriesWithFile(Paths.getCorePath(), mainFolder))
 		{
 			for (file in FileSystem.readDirectory(directory))
 			{
@@ -5092,7 +5092,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		{
 			try
 			{
-				var path:String = Paths.getPath('characters/' + char + '.json', TEXT);
+				var path:String = Paths.getPath('characters/' + char + '.json', null, true);
 				#if MODS_ALLOWED
 				var unparsedJson = File.getContent(path);
 				#else

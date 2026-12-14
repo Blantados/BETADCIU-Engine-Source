@@ -284,14 +284,13 @@ class LoadingState extends MusicBeatState
 
 	public static function loadNextDirectory()
 	{
-		var directory:String = 'shared';
-		var weekDir:String = StageData.forceNextDirectory;
+		var directory:String = StageData.forceNextDirectory;
 		StageData.forceNextDirectory = null;
 
-		if (weekDir != null && weekDir.length > 0 && weekDir != '') directory = weekDir;
+		if (directory != null && directory.length == 0) directory = null;
 
 		Paths.setCurrentLevel(directory);
-		trace('Setting asset folder to ' + directory);
+		trace('Setting asset folder to ' + (directory ?? 'none'));
 	}
 
 	static var isIntrusive:Bool = false;
@@ -549,7 +548,7 @@ class LoadingState extends MusicBeatState
 			var nam:String = folder.trim();
 			if(nam.endsWith('/'))
 			{
-				for (subfolder in Mods.directoriesWithFile(Paths.getSharedPath(), '$prefix/$nam'))
+				for (subfolder in Mods.directoriesWithFile(Paths.getCorePath(), '$prefix/$nam'))
 				{
 					for (file in FileSystem.readDirectory(subfolder))
 					{
@@ -638,7 +637,7 @@ class LoadingState extends MusicBeatState
 	{
 		try
 		{
-			var path:String = Paths.getPath('characters/$char.json', TEXT);
+			var path:String = Paths.getPath('characters/$char.json', null, true);
 			#if MODS_ALLOWED
 			var character:Dynamic = Json.parse(File.getContent(path));
 			#else
@@ -648,7 +647,7 @@ class LoadingState extends MusicBeatState
 			var isAnimateAtlas:Bool = false;
 			var img:String = character.image;
 			img = img.trim();
-			var animToFind:String = Paths.getPath('images/$img/Animation.json', TEXT);
+			var animToFind:String = Paths.getPath('images/$img/Animation.json', null, true);
 			if (#if MODS_ALLOWED FileSystem.exists(animToFind) || #end Assets.exists(animToFind))
 				isAnimateAtlas = true;
 
@@ -691,7 +690,7 @@ class LoadingState extends MusicBeatState
 	// thread safe sound loader
 	static function preloadSound(key:String, ?path:String, ?modsAllowed:Bool = true, ?beepOnNull:Bool = true):Null<Sound>
 	{
-		var file:String = Paths.getPath(Language.getFileTranslation(key) + '.${Paths.SOUND_EXT}', SOUND, path, modsAllowed);
+		var file:String = Paths.getPath(Language.getFileTranslation(key) + '.${Paths.SOUND_EXT}', path, modsAllowed);
 
 		//trace('precaching sound: $file');
 		if(!FunkinAssets.cache.currentTrackedSounds.exists(file))
@@ -727,7 +726,7 @@ class LoadingState extends MusicBeatState
 
 			if (!FunkinAssets.cache.currentTrackedGraphics.exists(requestKey))
 			{
-				var file:String = Paths.getPath(requestKey, IMAGE);
+				var file:String = Paths.getPath(requestKey, null, true);
 				if (#if sys FileSystem.exists(file) || #end OpenFlAssets.exists(file, IMAGE))
 				{
 					#if sys

@@ -401,7 +401,7 @@ class FunkinLua {
 				doPush = true;
 			}
 			else {
-				cervix = Paths.getSharedPath(cervix);
+				cervix = Paths.getCorePath(cervix);
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
@@ -409,7 +409,7 @@ class FunkinLua {
 			#else
 
 			
-			cervix = Paths.getSharedPath(cervix);
+			cervix = Paths.getCorePath(cervix);
 			if(Assets.exists(cervix)) {
 				doPush = true;
 			}
@@ -447,13 +447,13 @@ class FunkinLua {
 				doPush = true;
 			}
 			else {
-				cervix = Paths.getSharedPath(cervix);
+				cervix = Paths.getCorePath(cervix);
 				if(FileSystem.exists(cervix)) {
 					doPush = true;
 				}
 			}
 			#else
-			cervix = Paths.getSharedPath(cervix);
+			cervix = Paths.getCorePath(cervix);
 			if(Assets.exists(cervix)) {
 				doPush = true;
 			}
@@ -2201,14 +2201,14 @@ class FunkinLua {
 			var path:String;
 			var songPath:String = Paths.sanitize(Song.loadedSongName);
 			#if TRANSLATIONS_ALLOWED
-			path = Paths.getPath('data/$songPath/${dialogueFile}_${ClientPrefs.data.language}.json', TEXT);
+			path = Paths.getPath('data/$songPath/${dialogueFile}_${ClientPrefs.data.language}.json', null, true);
 			#if MODS_ALLOWED
 			if(!FileSystem.exists(path))
 			#else
 			if(!Assets.exists(path, TEXT))
 			#end
 			#end
-				path = Paths.getPath('data/$songPath/$dialogueFile.json', TEXT);
+				path = Paths.getPath('data/$songPath/$dialogueFile.json', null, true);
 
 			luaTrace('startDialogue: Trying to load dialogue: ' + path);
 
@@ -2777,20 +2777,12 @@ class FunkinLua {
 	function findScript(scriptFile:String, ext:String = '.lua')
 	{
 		if(!scriptFile.endsWith(ext)) scriptFile += ext;
-		var path:String = Paths.getPath(scriptFile, TEXT);
-		#if MODS_ALLOWED
-		if(FileSystem.exists(path))
-		#else
-		if(Assets.exists(path, TEXT))
-		#end
+		var path:String = Paths.getPath(scriptFile, null, true);
+		if (Paths.fileExists(path))
 		{
 			return path;
 		}
-		#if MODS_ALLOWED
-		else if(FileSystem.exists(scriptFile))
-		#else
-		else if(Assets.exists(scriptFile, TEXT))
-		#end
+		else if (Paths.fileExists(scriptFile))
 		{
 			return scriptFile;
 		}
@@ -2840,7 +2832,7 @@ class FunkinLua {
 			}
 		}
 
-		var foldersToCheck:Array<String> = [Paths.getSharedPath('shaders/')];
+		var foldersToCheck:Array<String> = [Paths.getCorePath('shaders/')];
 		#if MODS_ALLOWED
 		foldersToCheck.push(Paths.mods('shaders/'));
 		if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)

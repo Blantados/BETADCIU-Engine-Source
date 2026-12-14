@@ -30,46 +30,46 @@ jobs:
       - name: Install libs
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-
-          haxelib setup C:/haxelib
-          haxelib install hxpkg --quiet
-          haxelib run hxpkg install
-
+          function Run {
+            $exe = $args[0]
+            $cmdArgs = @()
+            if ($args.Length -gt 1) {
+              $cmdArgs = $args[1..($args.Length - 1)]
+            }
+            Write-Host ">>> $exe $($cmdArgs -join ' ')"
+            & $exe @cmdArgs
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Command failed with exit code ${LASTEXITCODE}: $exe $($cmdArgs -join ' ')"
+              exit $LASTEXITCODE
+            }
+          }
+          Run haxelib setup C:/haxelib
+          Run haxelib install hxpkg --quiet
+          Run haxelib run hxpkg install
           if (Test-Path .haxelib/lime) {
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime
           }
-
-          git clone https://github.com/FunkinCrew/lime .haxelib/lime/git
-          git -C .haxelib/lime/git fetch --all --tags --prune
-          git -C .haxelib/lime/git checkout ${{ env.LIME_HASH }}
-          git -C .haxelib/lime/git submodule sync --recursive
-          git -C .haxelib/lime/git submodule update --init --recursive --force
-          haxelib dev lime .haxelib/lime/git
-
+          Run git clone https://github.com/FunkinCrew/lime .haxelib/lime/git
+          Run git -C .haxelib/lime/git fetch --all --tags --prune
+          Run git -C .haxelib/lime/git checkout ${{ env.LIME_HASH }}
+          Run git -C .haxelib/lime/git submodule sync --recursive
+          Run git -C .haxelib/lime/git submodule update --init --recursive --force
+          Run haxelib dev lime .haxelib/lime/git
           if (Test-Path .haxelib/lime/git/project/obj) {
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/project/obj
           }
           if (Test-Path .haxelib/lime/git/ndll) {
             Remove-Item -Recurse -Force -LiteralPath .haxelib/lime/git/ndll
           }
-
-          haxelib path lime
-          haxelib run lime rebuild cpp -release
-
-          $ndll = Get-ChildItem -Recurse -Filter lime.ndll .haxelib/lime/git/ndll
-          if (-not $ndll) { throw "killing myself today 23:59 /j" }
-          $ndll | Select-Object -ExpandProperty FullName
-
-          haxelib list
+          Run haxelib path lime
+          Run haxelib run lime rebuild cpp -release
 
       - name: Compile build
-        shell: pwsh
         run: haxelib run lime build windows -release
 
       - name: Publish artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.1
         with:
-          name: BETADCIU (Windows)
+          name: BETADCIU Engine Reworked (Windows)
           path: export/release/windows/bin
           if-no-files-found: error

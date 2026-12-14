@@ -82,7 +82,7 @@ class StageData {
 	public static function getStageFile(stage:String):StageFile {
 		try
 		{
-			var path:String = Paths.getPath('stages/' + stage + '.json', TEXT);
+			var path:String = Paths.getPath('stages/' + stage + '.json', null, true);
 			#if MODS_ALLOWED
 			if(FileSystem.exists(path))
 				return cast tjson.TJSON.parse(File.getContent(path));
@@ -314,7 +314,7 @@ class StageData {
 	];
 
 	public static function returnStage(stage:String) {
-		if (!StringTools.startsWith(Paths.getPath('stages/' + stage + '.json', TEXT), "mods/")) {
+		if (!StringTools.startsWith(Paths.getPath('stages/' + stage + '.json', null, true), "mods/")) {
 			final stageFromMap = stageMap.get(stage.toLowerCase());
 			if (stageFromMap != null) return stageFromMap();
 		}

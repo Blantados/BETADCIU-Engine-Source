@@ -118,12 +118,11 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 
 	function loadJsonAssetDirectory()
 	{
-		var directory:String = 'shared';
-		var weekDir:String = stageJson.directory;
-		if (weekDir != null && weekDir.length > 0 && weekDir != '') directory = weekDir;
+		var directory:String = stageJson.directory;
+		if (directory != null && directory.length == 0) directory = null;
 
 		Paths.setCurrentLevel(directory);
-		trace('Setting asset folder to ' + directory);
+		trace('Setting asset folder to ' + (directory ?? 'none'));
 	}
 
 	var showSelectionQuad:Bool = true;
@@ -618,7 +617,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		var folderList:Array<String> = [''];
 		#if sys
 		for (folder in FileSystem.readDirectory('assets/'))
-			if(FileSystem.isDirectory('assets/$folder') && folder != 'shared' && !Mods.ignoreModFolders.contains(folder))
+			if(FileSystem.isDirectory('assets/$folder') && !Mods.ignoreModFolders.contains(folder))
 				folderList.push(folder);
 		#end
 
@@ -995,7 +994,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		var tab_group = UI_box.getTab('Meta').menu;
 
 		var characterList = Mods.mergeAllTextsNamed('data/characterList.txt');
-		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getSharedPath(), 'characters/');
+		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getCorePath(), 'characters/');
 		for (folder in foldersToCheck)
 			for (file in FileSystem.readDirectory(folder))
 				if(file.toLowerCase().endsWith('.json'))
@@ -1130,7 +1129,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		stageDropDown = new PsychUIDropDownMenu(10, 30, [''], function(sel:Int, selected:String)
 		{
 			var characterPath:String = 'stages/$selected.json';
-			var path:String = Paths.getPath(characterPath, TEXT, null, true);
+			var path:String = Paths.getPath(characterPath, null, true);
 			#if MODS_ALLOWED
 			if (FileSystem.exists(path))
 			#else
@@ -1286,7 +1285,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 	function reloadStageDropDown()
 	{
 		var stageList:Array<String> = [];
-		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getSharedPath(), 'stages/');
+		var foldersToCheck:Array<String> = Mods.directoriesWithFile(Paths.getCorePath(), 'stages/');
 		for (folder in foldersToCheck)
 			for (file in FileSystem.readDirectory(folder))
 				if(file.toLowerCase().endsWith('.json'))

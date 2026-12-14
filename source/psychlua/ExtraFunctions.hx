@@ -153,12 +153,12 @@ class ExtraFunctions
 			#if MODS_ALLOWED
 			if(absolute) return FileSystem.exists(filename);
 
-			return FileSystem.exists(Paths.getPath(filename, TEXT));
+			return FileSystem.exists(Paths.getPath(filename, null, true));
 
 			#else
 			if(absolute) return Assets.exists(filename, TEXT);
 
-			return Assets.exists(Paths.getPath(filename, TEXT));
+			return Assets.exists(Paths.getPath(filename, null, false));
 			#end
 		});
 		Lua_helper.add_callback(lua, "saveFile", function(path:String, content:String, ?absolute:Bool = false)
@@ -181,7 +181,7 @@ class ExtraFunctions
 		{
 			try {
 				var lePath:String = path;
-				if(!absolute) lePath = Paths.getPath(path, TEXT, !ignoreModFolders);
+				if(!absolute) lePath = Paths.getPath(path, !ignoreModFolders);
 				if(FileSystem.exists(lePath))
 				{
 					FileSystem.deleteFile(lePath);

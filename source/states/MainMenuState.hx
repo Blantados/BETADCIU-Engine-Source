@@ -146,7 +146,7 @@ class MainMenuState extends MusicBeatState
 	function createMenuItem(name:String, x:Float, y:Float, daScroll:Float = 0, idleloop:Bool = true, selectloop:Bool = true):FlxSprite
 	{
 		var menuItem:FlxSprite = new FlxSprite(x, y);
-		menuItem.frames = Paths.getSparrowAtlas('mainmenu/menu_$name');
+		menuItem.frames = Paths.getSparrowAtlas('menus/mainmenu/menu_$name');
 		menuItem.animation.addByPrefix('idle', '$name idle', 24, idleloop);
 		menuItem.animation.addByPrefix('selected', '$name selected', 24, selectloop);
 		menuItem.animation.play('idle');
@@ -161,7 +161,7 @@ class MainMenuState extends MusicBeatState
 	function createMenuItem2(name:String, x:Float, y:Float, daScroll:Float = 0, idleloop:Bool = true, selectloop:Bool = true):FlxSprite
 	{
 		var menuItem2:FlxSprite = new FlxSprite(x, y);
-		menuItem2.frames = Paths.getSparrowAtlas('mainmenu/menu_$name');
+		menuItem2.frames = Paths.getSparrowAtlas('menus/mainmenu/menu_$name');
 		menuItem2.animation.addByPrefix('idle', '$name idle', 24, idleloop);
 		menuItem2.animation.addByPrefix('selected', '$name selected', 24, selectloop);
 		menuItem2.animation.play('idle');

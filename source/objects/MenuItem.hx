@@ -7,7 +7,11 @@ class MenuItem extends FlxSprite
 	public function new(x:Float, y:Float, weekName:String = '')
 	{
 		super(x, y);
-		loadGraphic(Paths.image('storymenu/' + weekName));
+
+		var key:String = 'menus/storymenu/$weekName';
+		if (!FunkinAssets.exists(Paths.getPath('images/$key.png', null, true))) key = 'storymenu/$weekName';
+		loadGraphic(Paths.image(key));
+
 		antialiasing = ClientPrefs.data.antialiasing;
 		//trace('Test added: ' + WeekData.getWeekNumber(weekNum) + ' (' + weekNum + ')');
 	}

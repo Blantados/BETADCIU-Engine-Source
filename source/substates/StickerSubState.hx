@@ -57,12 +57,12 @@ class StickerSubState extends MusicBeatSubstate
     var assetsInList = openfl.utils.Assets.list();
 
     var soundFilterFunc = function(a:String) {
-      return a.startsWith('assets/shared/sounds/stickersounds/');
+      return a.startsWith('assets/sounds/stickersounds/');
     };
 
     soundSelections = assetsInList.filter(soundFilterFunc);
     soundSelections = soundSelections.map(function(a:String) {
-      return a.replace('assets/shared/sounds/stickersounds/', '').split('/')[0];
+      return a.replace('assets/sounds/stickersounds/', '').split('/')[0];
     });
 
     // cracked cleanup... yuchh...
@@ -80,13 +80,13 @@ class StickerSubState extends MusicBeatSubstate
     soundSelection = FlxG.random.getObject(soundSelections);
 
     var filterFunc = function(a:String) {
-      return a.startsWith('assets/shared/sounds/stickersounds/' + soundSelection + '/');
+      return a.startsWith('assets/sounds/stickersounds/' + soundSelection + '/');
     };
     var assetsInList3 = openfl.utils.Assets.list();
     sounds = assetsInList3.filter(filterFunc);
     for (i in 0...sounds.length)
     {
-      sounds[i] = sounds[i].replace('assets/shared/sounds/', '');
+      sounds[i] = sounds[i].replace('assets/sounds/', '');
       sounds[i] = sounds[i].substring(0, sounds[i].lastIndexOf('.'));
     }
 
@@ -136,11 +136,7 @@ class StickerSubState extends MusicBeatSubstate
         sticker.visible = false;
 
         var daSound:String = FlxG.random.getObject(sounds);
-        #if !LEGACY_PSYCH
         new FlxSound().loadEmbedded(Paths.sound(daSound)).play();
-        #else
-        new FlxSound().loadEmbedded(Paths.sound(daSound,"shared")).play();
-        #end
 
         if (grpStickers == null || ind == grpStickers.members.length - 1)
         {
@@ -159,20 +155,16 @@ class StickerSubState extends MusicBeatSubstate
     //trace("Current mod: "+ModsHelper.getActiveMod());
     var stickers:StickerInfo = null;
 
-    // var globalMods = Mods.getGlobalMods().map(s -> "mods/"+s);
-    // globalMods.pushUnique("mods/"+Mods.currentModDirectory);
-    // globalMods.push("assets/shared"); // base stickers
-
     #if sys
     if (WeekData.getCurrentWeek().stickers[0] == null) WeekData.getCurrentWeek().stickers = ['stickers-set-1', 'all'];
-      var modStickerDir = Paths.getPath('images/transitionSwag/'+ WeekData.getCurrentWeek().stickers[0],TEXT,null,true);
+      var modStickerDir = Paths.getPath('images/transitionSwag/'+ WeekData.getCurrentWeek().stickers[0], null, true);
       if(!FileSystem.exists(modStickerDir)){
-        var modStickerDir = Paths.getPath('images/transitionSwag/stickers-set-1',TEXT,null,true);
+        var modStickerDir = Paths.getPath('images/transitionSwag/stickers-set-1', null, true);
         //trace("Missing sticker_set",'Couldn\'t find sticker set "$STICKER_SET"\n\nin $modStickerDir');
       }
 
       else if(!FileSystem.exists('$modStickerDir/stickers.json')){
-        var modStickerDir = Paths.getPath('images/transitionSwag/stickers-set-1',TEXT,null,true);
+        var modStickerDir = Paths.getPath('images/transitionSwag/stickers-set-1', null, true);
         //trace("Missing manifest",'Sticker set $STICKER_SET doesn\'t contain a "stickers.json" file\n\nin $modStickerDir/stickers.json');
       }
       else{
@@ -251,11 +243,7 @@ class StickerSubState extends MusicBeatSubstate
 
         sticker.visible = true;
         var daSound:String = FlxG.random.getObject(sounds);
-        #if !LEGACY_PSYCH
         new FlxSound().loadEmbedded(Paths.sound(daSound)).play();
-        #else
-        new FlxSound().loadEmbedded(Paths.sound(daSound,"shared")).play();
-        #end
 
         var frameTimer:Int = FlxG.random.int(0, 2);
 
