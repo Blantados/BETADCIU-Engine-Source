@@ -2778,14 +2778,10 @@ class FunkinLua {
 	{
 		if(!scriptFile.endsWith(ext)) scriptFile += ext;
 		var path:String = Paths.getPath(scriptFile, null, true);
-		if (Paths.fileExists(path))
-		{
+		if (FunkinAssets.exists(path))
 			return path;
-		}
-		else if (Paths.fileExists(scriptFile))
-		{
+		else if (FunkinAssets.exists(scriptFile))
 			return scriptFile;
-		}
 		return null;
 	}
 
