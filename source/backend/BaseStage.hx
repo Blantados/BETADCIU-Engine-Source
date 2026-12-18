@@ -5,8 +5,8 @@ import flixel.FlxObject;
 import flixel.FlxSubState;
 import flixel.group.FlxGroup;
 
-import objects.Note;
-import objects.Character;
+import funkin.objects.note.Note;
+import funkin.objects.Character;
 
 enum Countdown
 {
@@ -164,7 +164,7 @@ class BaseStage extends FlxBasic
 	inline private function get_members() return game.members;
 
 	inline private function get_game() return cast FlxG.state;
-	inline private function get_onPlayState() return (Std.isOfType(FlxG.state, states.PlayState));
+	inline private function get_onPlayState() return (Std.isOfType(FlxG.state, PlayState));
 
 	inline private function get_gfSpeed():Int return game.gfSpeed;
 	inline private function get_speedBaseMod():Int return game.speedBaseMod;

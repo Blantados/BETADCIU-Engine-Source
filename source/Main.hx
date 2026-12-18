@@ -1,9 +1,8 @@
 package;
 
 // import debug.FPSCounter;
-import backend.tools.DebugDisplay.FunkinDebugDisplay as FPSCounter;
+import funkin.backend.DebugDisplay.FunkinDebugDisplay as FPSCounter;
 
-import backend.ui.FullScreenScaleMode;
 import flixel.graphics.FlxGraphic;
 import flixel.FlxGame;
 import flixel.FlxState;
@@ -14,29 +13,17 @@ import openfl.display.Sprite;
 import openfl.events.Event;
 import openfl.display.StageScaleMode;
 import lime.app.Application;
-import states.TitleState;
 
 #if HSCRIPT_ALLOWED
 import crowplexus.iris.Iris;
-import psychlua.HScript.HScriptInfos;
+import funkin.scripting.HScript.HScriptInfos;
 #end
 
 #if linux
 import lime.graphics.Image;
 #end
 
-#if desktop
-import backend.ALSoftConfig; // Just to make sure DCE doesn't remove this, since it's not directly referenced anywhere else.
-#end
-
-//crash handler stuff
-#if CRASH_HANDLER
-import openfl.events.UncaughtErrorEvent;
-import haxe.CallStack;
-import haxe.io.Path;
-#end
-
-import backend.Highscore;
+import funkin.data.Highscore;
 
 // NATIVE API STUFF, YOU CAN IGNORE THIS AND SCROLL //
 #if (linux && !debug)
@@ -69,11 +56,6 @@ class Main extends Sprite
 	{
 		super();
 			// FlxG.debugger.visible = true;
-
-
-		// #if (cpp && windows)
-		// backend.Native.fixScaling();
-		// #end
 
 		initHaxeUI();
 
@@ -146,7 +128,7 @@ class Main extends Sprite
 		}
 		#end
 
-		#if LUA_ALLOWED Lua.set_callbacks_function(cpp.Callable.fromStaticFunction(psychlua.CallbackHandler.call)); #end
+		#if LUA_ALLOWED Lua.set_callbacks_function(cpp.Callable.fromStaticFunction(funkin.scripting.CallbackHandler.call)); #end
 		Controls.instance = new Controls();
 		ClientPrefs.loadDefaultKeys();
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
@@ -156,18 +138,16 @@ class Main extends Sprite
  		// create() in there, which gets called when it's added to stage
  		// which is why it needs to be added before addChild(game) here
  		@:privateAccess
- 		game._customSoundTray = objects.FunkinSoundTray;	
+ 		game._customSoundTray = funkin.objects.FunkinSoundTray;	
 
 		addChild(game);
 
-		game.addEventListener(Event.ADDED_TO_STAGE, function(_) {
-			if (!ClientPrefs.data.oldWindowScaling) FlxG.scaleMode = new FullScreenScaleMode();
-		});
+		game.addEventListener(Event.ADDED_TO_STAGE, (_) -> FlxG.scaleMode = new funkin.backend.FunkinRatioScaleMode());
 
 		fpsVar = new FPSCounter(10, 10, 0xFFFFFF);
 		addChild(fpsVar);
 		Lib.current.stage.align = "tl";
-		Lib.current.stage.scaleMode = StageScaleMode.NO_SCALE;
+		// Lib.current.stage.scaleMode = StageScaleMode.NO_SCALE;
 		if(fpsVar != null) fpsVar.visible = (ClientPrefs.data.debugDisplay != 'Disabled');
 
 		#if linux // fix the app icon not showing up on the Linux Panel
@@ -179,9 +159,8 @@ class Main extends Sprite
 		FlxG.game.focusLostFramerate = 60;
 		FlxG.keys.preventDefaultKeys = [TAB];
 		
-		#if CRASH_HANDLER
-		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);
-		#if cpp untyped __global__.__hxcpp_set_critical_error_handler(onCriticalError); #end
+		#if (CRASH_HANDLER && !debug)
+		funkin.backend.CrashHandler.init();
 		#end
 
 		#if DISCORD_ALLOWED
@@ -214,54 +193,6 @@ class Main extends Sprite
 
 	public static function getFPSStatic():Float
 		return fpsVar.fps;
-
-	// Code was entirely made by sqirra-rng for their fnf engine named "Izzy Engine", big props to them!!!
-	// very cool person for real they don't get enough credit for their work
-	public static var handlingCrash:Bool = false;
-	#if CRASH_HANDLER
-	static function onCriticalError(message:String):Void throw message;
-	function onCrash(e:UncaughtErrorEvent):Void // Crash Handler written by: sqirra-rng | i removed from the log to not bloat the fallback state
-	{
-		var errMsg:String = "";
-		var path:String;
-		var callStack:Array<StackItem> = CallStack.exceptionStack(true);
-		var dateNow:String = Date.now().toString();
-
-		dateNow = dateNow.replace(" ", "_");
-		dateNow = dateNow.replace(":", "'");
-
-		path = "./crash/" + "PsychEngine_" + dateNow + ".txt";
-
-		for (stackItem in callStack) {
-			switch (stackItem) {
-				case FilePos(s, file, line, column): errMsg += file + " (line " + line + ")\n";
-				default: Sys.println(stackItem);
-			}
-		}
-
-		errMsg += "\nUncaught Error: " + e.error;
-
-		if (!FileSystem.exists("./crash/")) FileSystem.createDirectory("./crash/");
-		Sys.println(errMsg);
-
-		if (handlingCrash) { // closing when multiple crashes happen to prevent freezing
-			File.saveContent(path, errMsg + "\n");
-			Sys.println("Crash dump saved in " + Path.normalize(path));
-
-			Application.current.window.alert(errMsg, "Error!");
-			#if DISCORD_ALLOWEDDiscordClient.shutdown(); #end
-			Sys.exit(1);
-		}
-		handlingCrash = true;
-
-		e.preventDefault();
-		e.stopImmediatePropagation();
-
-		if (FlxG.sound.music != null) FlxG.sound.music.stop();
-		FlxTransitionableState.skipNextTransIn = true;
-		FlxG.switchState(new FallbackState(errMsg, () -> FlxG.switchState(() -> new states.MainMenuState())));
-	}
-	#end
 
 	function initHaxeUI():Void
 	{

@@ -11,7 +11,7 @@ import flixel.graphics.FlxGraphic;
 import flixel.system.FlxAssets;
 
 import funkin.backend.FunkinCache;
-import backend.system.OptimizedBitmapData;
+import funkin.backend.system.OptimizedBitmapData;
 
 /**
  * backend for retrieving and caching assets

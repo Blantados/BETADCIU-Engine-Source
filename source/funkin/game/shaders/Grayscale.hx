@@ -1,0 +1,21 @@
+package funkin.game.shaders;
+
+import flixel.addons.display.FlxRuntimeShader;
+
+@:nullSafety
+class Grayscale extends FlxRuntimeShader
+{
+  public var amount:Float = 1;
+
+  public function new(amount:Float = 1)
+  {
+    super(openfl.utils.Assets.getText((Paths.fragment('grayscale', false))));
+    setAmount(amount);
+  }
+
+  public function setAmount(value:Float):Void
+  {
+    amount = value;
+    this.setFloat('_amount', amount);
+  }
+}

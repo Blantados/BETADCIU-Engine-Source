@@ -1,7 +1,7 @@
 package cutscenes;
 
 import flixel.addons.text.FlxTypeText;
-import backend.Song;
+import funkin.data.Song;
 
 class DialogueBox extends FlxSpriteGroup
 {

@@ -1,6 +1,6 @@
 package backend;
 
-import objects.Note;
+import funkin.objects.note.Note;
 
 typedef NoteTypeProperty = {
 	property:Array<String>,

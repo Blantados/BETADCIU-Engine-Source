@@ -12,7 +12,7 @@ import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
 import openfl.media.Sound;
 
-import backend.system.OptimizedBitmapData;
+import funkin.backend.system.OptimizedBitmapData;
 
 class CacheMap<T>
 {

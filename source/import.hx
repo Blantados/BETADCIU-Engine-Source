@@ -1,7 +1,9 @@
+//todo: revamp this
+
 #if !macro
 //Discord API
 #if DISCORD_ALLOWED
-import backend.Discord;
+import funkin.api.DiscordClient;
 #end
 
 //Psych
@@ -21,33 +23,29 @@ import sys.io.*;
 import js.html.*;
 #end
 
-import backend.Paths;
-import backend.Controls;
-import backend.CoolUtil;
-import backend.MusicBeatState;
-import backend.MusicBeatSubstate;
-import backend.CustomFadeTransition;
-import backend.ClientPrefs;
-import backend.Conductor;
+import funkin.input.Controls;
+import funkin.utils.CoolUtil;
+import funkin.backend.MusicBeatState;
+import funkin.backend.MusicBeatSubstate;
+import funkin.backend.Conductor;
+import funkin.states.transitions.CustomFadeTransition;
+import funkin.data.ClientPrefs;
 import backend.BaseStage;
-import backend.Difficulty;
-import backend.Mods;
+import funkin.backend.Difficulty;
+import funkin.Mods;
 import backend.Language;
-import backend.system.sound.FunkinSound;
 
 import backend.ui.*; //Psych-UI
 
 import funkin.FunkinAssets;
+import funkin.Paths;
 import funkin.backend.FallbackState;
+import funkin.states.*;
+import funkin.states.substates.StickerSubState;
+import funkin.audio.FunkinSound;
 
-import objects.Alphabet;
-import objects.BGSprite;
-import objects.notes.NoteColoring;
-
-import states.PlayState;
-import states.LoadingState;
-
-import substates.StickerSubState;
+import funkin.objects.Alphabet;
+import funkin.objects.BGSprite;
 
 import animate.FlxAnimate;
 import animate.FlxAnimateFrames;

@@ -48,7 +48,6 @@ class FallbackState extends MusicBeatState
 		if (controls.ACCEPT)
 		{
 			persistentUpdate = false;
-            Main.handlingCrash = false;
 			continueCallback();
 		}
 	}

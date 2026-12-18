@@ -1,12 +1,12 @@
 package backend;
 
 #if ACHIEVEMENTS_ALLOWED
-import objects.AchievementPopup;
+import funkin.objects.AchievementPopup;
 import haxe.Exception;
 import haxe.Json;
 
 #if LUA_ALLOWED
-import psychlua.FunkinLua;
+import funkin.scripting.FunkinLua;
 #end
 
 typedef Achievement =

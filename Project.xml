@@ -80,8 +80,8 @@
 
 	<!-- OpenAL config -->
 	<section if="desktop">
-		<assets path="alsoft.txt" rename="plugins/alsoft.ini" type="text" if="windows"/>
-		<assets path="alsoft.txt" rename="plugins/alsoft.conf" type="text" unless="windows"/>
+		<assets path="setup/alsoft.ini" rename="plugins/alsoft.ini" type="text" if="windows"/>
+		<assets path="setup/alsoft.ini" rename="plugins/alsoft.conf" type="text" unless="windows"/>
 	</section>
 
 	<!-- _______________________________ Libraries ______________________________ -->
@@ -114,9 +114,9 @@
 	<haxeflag name="--macro" value="allowPackage('flash')" />
 	<haxeflag name="--macro" value="include('my.pack')" />
 
-	<haxeflag name="--macro" value="addMetadata('@:build(backend.tools.FlxMacro.buildFlxSprite())', 'flixel.FlxSprite')" />
-	<haxeflag name="--macro" value="addMetadata('@:build(backend.tools.FlxMacro.buildFlxBasic())', 'flixel.FlxBasic')" />
-	<haxeflag name="--macro" value="addMetadata('@:build(backend.tools.FlxMacro.buildFlxCamera())', 'flixel.FlxCamera')" />
+	<haxeflag name="--macro" value="addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxSprite())', 'flixel.FlxSprite')" />
+	<haxeflag name="--macro" value="addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxBasic())', 'flixel.FlxBasic')" />
+	<haxeflag name="--macro" value="addMetadata('@:build(funkin.backend.macro.FlxMacro.buildFlxCamera())', 'flixel.FlxCamera')" />
 
     <haxeflag name="-dce no" />
 	
