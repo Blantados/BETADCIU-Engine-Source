@@ -15,6 +15,7 @@ export/*
 .haxelib/
 .github/
 *.code-workspace
+TODO.txt
 vs_Community.exe
 # Local history which shouldn't be shared.
 .history
