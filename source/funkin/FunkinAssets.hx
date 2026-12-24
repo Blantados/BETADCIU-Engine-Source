@@ -81,6 +81,7 @@ class FunkinAssets
 	public static function getContentUnsafe(key:String, useCache:Bool = true):String
 	{
 		// useCache = useCache && !ClientPrefs.inDevMode;
+		useCache = useCache && !PlayState.chartingMode;
 		
 		if (useCache && cache.currentTrackedTexts.exists(key))
 		{

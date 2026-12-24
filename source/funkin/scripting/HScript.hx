@@ -341,7 +341,6 @@ class HScript extends IrisEx implements IFlxDestroyable
 		set('boyfriend', PlayState.instance.boyfriend);
 		set('dad', PlayState.instance.dad);
 		set('gf', PlayState.instance.gf);
-		set('defaultCamZoom', PlayState.instance.defaultCamZoom);
 		//
 
 		// Functions & Variables

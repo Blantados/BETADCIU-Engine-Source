@@ -32,6 +32,7 @@ class PreloadUtil
             var dummyChar:Character;
 
             for (char in charactersToLoad) {
+                if (char == "") continue;
                 dummyChar = new Character(0, 0, char);
 
                 for (anim in dummyChar.animationsArray) dummyChar.playAnim(anim.anim, true);

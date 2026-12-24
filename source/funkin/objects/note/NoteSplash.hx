@@ -55,7 +55,8 @@ class NoteSplash extends FunkinSprite
 				'notes/noteSplashes-$texture',
 				'noteSkins/noteSplashes-$texture',
 				'noteSplashes/$texture/noteSplashes',
-				'noteSplashes/$texture'
+				'noteSplashes/$texture',
+				texture
 			];
 			
 			isLegacyNoteSkin = false;

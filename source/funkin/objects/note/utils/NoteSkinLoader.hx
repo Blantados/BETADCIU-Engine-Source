@@ -81,6 +81,10 @@ class NoteSkinLoader
 			note.rgbShader.enabled = json.inGameColoring;
 			note.isPixelNote = json.isPixel;
 
+			if (json.splashTexture != null && json.splashTexture.length > 0)
+				note.noteSplashData.texture = json.splashTexture;
+			note.noteSplashData.disabled = (json.splashesEnabled == false);
+
 			skin = note.isSustainNote ? json.holdTexture : json.noteTexture;
 		}
 		else{

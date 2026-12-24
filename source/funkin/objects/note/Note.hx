@@ -214,8 +214,12 @@ class Note extends FunkinSprite
 	}
 
 	private function set_noteType(value:String):String {
-		if (Std.isOfType(FlxG.state, PlayState)) 
-			noteSplashData.texture = PlayState.SONG != null ? PlayState.SONG.splashSkin : 'noteSplashes/noteSplashes';
+		if (Std.isOfType(FlxG.state, PlayState)) {
+			var splashSkin:String = PlayState.SONG != null ? PlayState.SONG.splashSkin : 'noteSplashes/noteSplashes';
+			if (skinConfig != null && skinConfig.splashTexture != null && skinConfig.splashTexture.length > 0)
+				splashSkin = skinConfig.splashTexture;
+			noteSplashData.texture = splashSkin;
+		}
 		defaultRGB();
 
 		if(noteData > -1 && noteType != value) {
