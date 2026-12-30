@@ -315,7 +315,7 @@ class ControlsSubState extends MusicBeatSubstate
 					binding = true;
 					holdingEsc = 0;
 					ClientPrefs.toggleVolumeKeys(false);
-					FunkinSound.playOnce('scrollMenu');
+					FunkinSound.play(Paths.sound('scrollMenu'));
 				}
 				else
 				{
@@ -326,7 +326,7 @@ class ControlsSubState extends MusicBeatSubstate
 					createTexts();
 					curSelected = lastSel;
 					updateText();
-					FunkinSound.playOnce('cancelMenu');
+					FunkinSound.play(Paths.sound('cancelMenu'));
 				}
 			}
 		}
@@ -339,7 +339,7 @@ class ControlsSubState extends MusicBeatSubstate
 				holdingEsc += elapsed;
 				if(holdingEsc > 0.5)
 				{
-					FunkinSound.playOnce('cancelMenu');
+					FunkinSound.play(Paths.sound('cancelMenu'));
 					closeBinding();
 				}
 			}
@@ -354,7 +354,7 @@ class ControlsSubState extends MusicBeatSubstate
 						ClientPrefs.gamepadBinds.get(curOption[2])[altNum] = NONE;
 					ClientPrefs.clearInvalidKeys(curOption[2]);
 					updateBind(Math.floor(curSelected * 2) + altNum, onKeyboardMode ? InputFormatter.getKeyName(NONE) : InputFormatter.getGamepadName(NONE));
-					FunkinSound.playOnce('cancelMenu');
+					FunkinSound.play(Paths.sound('cancelMenu'));
 					closeBinding();
 				}
 			}
@@ -448,7 +448,7 @@ class ControlsSubState extends MusicBeatSubstate
 						}
 						updateBind(Math.floor(curSelected * 2) + n, key);
 					}
-					FunkinSound.playOnce('confirmMenu');
+					FunkinSound.play(Paths.sound('confirmMenu'));
 					closeBinding();
 				}
 			}
@@ -496,7 +496,7 @@ class ControlsSubState extends MusicBeatSubstate
 		});
 
 		updateAlt();
-		FunkinSound.playOnce('scrollMenu');
+		FunkinSound.play(Paths.sound('scrollMenu'));
 	}
 
 	function swapMode()
@@ -516,7 +516,7 @@ class ControlsSubState extends MusicBeatSubstate
 		if(doSwap)
 		{
 			curAlt = !curAlt;
-			FunkinSound.playOnce('scrollMenu');
+			FunkinSound.play(Paths.sound('scrollMenu'));
 		}
 		selectSpr.sprTracker = grpBlacks.members[Math.floor(curSelected * 2) + (curAlt ? 1 : 0)];
 		selectSpr.visible = (selectSpr.sprTracker != null);

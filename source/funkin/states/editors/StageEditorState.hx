@@ -450,8 +450,8 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 		outputTxt.text = txt;
 		outputTime = 3;
 		
-		if(isError) FunkinSound.playOnce('cancelMenu', 0.4);
-		else FunkinSound.playOnce('scrollMenu', 0.4);
+		if(isError) FunkinSound.play(Paths.sound('cancelMenu'), 0.4);
+		else FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 	}
 
 	var createPopup:FlxSpriteGroup;
@@ -1146,7 +1146,7 @@ class StageEditorState extends MusicBeatState implements PsychUIEventHandler.Psy
 			}
 			else
 			{
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				reloadStageDropDown();
 			}
 		});

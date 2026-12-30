@@ -32,10 +32,7 @@ class MasterEditorMenu extends MusicBeatState
 		DiscordClient.changePresence("Editors Main Menu", null);
 		#end
 
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing || !MainMenuState.mainMusic) {
-			FunkinSound.playMusic('freakyMenu', { startingVolume: 0.7, overrideExisting: true, persist: true });
-			MainMenuState.mainMusic = true;
-		}
+		if (FlxG.sound.music == null) FunkinSound.playMusic(Paths.music("freakyMenu"));
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
 		bg.scrollFactor.set();
@@ -147,14 +144,14 @@ class MasterEditorMenu extends MusicBeatState
 
 	function changeSelection(change:Int = 0)
 	{
-		FunkinSound.playOnce('scrollMenu', 0.4);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 		curSelected = FlxMath.wrap(curSelected + change, 0, options.length - 1);
 	}
 
 	#if MODS_ALLOWED
 	function changeDirectory(change:Int = 0)
 	{
-		FunkinSound.playOnce('scrollMenu', 0.4);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 
 		curDirectory += change;
 

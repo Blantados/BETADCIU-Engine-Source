@@ -48,11 +48,8 @@ class StoryMenuState extends MusicBeatState
 		FunkinAssets.cache.clearStoredMemory();
 		FunkinAssets.cache.clearUnusedMemory();
 
-		if (!FlxG.sound.music.playing || !MainMenuState.mainMusic) {
-			FunkinSound.playMusic('freakyMenu', { overrideExisting: true, persist: true });
-			MainMenuState.mainMusic = true;
-		}
-
+		if (FlxG.sound.music == null) FunkinSound.playMusic(Paths.music("freakyMenu"));
+		
 		persistentUpdate = persistentDraw = true;
 		PlayState.isStoryMode = true;
 		WeekData.reloadWeekFiles(true);
@@ -199,7 +196,7 @@ class StoryMenuState extends MusicBeatState
 		{
 			if (controls.BACK && !movedBack && !selectedWeek)
 			{
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				movedBack = true;
 				MusicBeatState.switchState(new MainMenuState());
 			}
@@ -224,20 +221,20 @@ class StoryMenuState extends MusicBeatState
 			if (controls.UI_UP_P)
 			{
 				changeWeek(-1);
-				FunkinSound.playOnce('scrollMenu');
+				FunkinSound.play(Paths.sound('scrollMenu'));
 				changeDiff = true;
 			}
 
 			if (controls.UI_DOWN_P)
 			{
 				changeWeek(1);
-				FunkinSound.playOnce('scrollMenu');
+				FunkinSound.play(Paths.sound('scrollMenu'));
 				changeDiff = true;
 			}
 
 			if(FlxG.mouse.wheel != 0)
 			{
-				FunkinSound.playOnce('scrollMenu', 0.4);
+				FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 				changeWeek(-FlxG.mouse.wheel);
 				changeDifficulty();
 			}
@@ -268,7 +265,7 @@ class StoryMenuState extends MusicBeatState
 			{
 				persistentUpdate = false;
 				openSubState(new ResetScoreSubState('', curDifficulty, '', curWeek));
-				//FunkinSound.playOnce('scrollMenu');
+				//FunkinSound.play(Paths.sound('scrollMenu'));
 			}
 			else if (controls.ACCEPT && !FlxG.keys.pressed.ALT )
 				selectWeek();
@@ -276,7 +273,7 @@ class StoryMenuState extends MusicBeatState
 
 		if (controls.BACK && !movedBack && !selectedWeek)
 		{
-			FunkinSound.playOnce('cancelMenu');
+			FunkinSound.play(Paths.sound('cancelMenu'));
 			movedBack = true;
 			MusicBeatState.switchState(new MainMenuState());
 		}
@@ -330,7 +327,7 @@ class StoryMenuState extends MusicBeatState
 			
 			if (stopspamming == false)
 			{
-				FunkinSound.playOnce('confirmMenu');
+				FunkinSound.play(Paths.sound('confirmMenu'));
 
 				grpWeekText.members[curWeek].isFlashing = true;
 				for (char in grpWeekCharacters.members)
@@ -365,7 +362,7 @@ class StoryMenuState extends MusicBeatState
 			DiscordClient.loadModRPC();
 			#end
 		}
-		else FunkinSound.playOnce('cancelMenu');
+		else FunkinSound.play(Paths.sound('cancelMenu'));
 	}
 
 	function changeDifficulty(change:Int = 0):Void

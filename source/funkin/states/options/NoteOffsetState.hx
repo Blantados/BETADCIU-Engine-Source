@@ -167,7 +167,7 @@ class NoteOffsetState extends MusicBeatState
 		_lastControllerMode = true;
 
 		Conductor.bpm = 128.0;
-		FunkinSound.playMusic("offsetSong", {overrideExisting: true});
+		FunkinSound.playMusic(Paths.music("offsetSong"));
 
 		super.create();
 	}
@@ -409,11 +409,11 @@ class NoteOffsetState extends MusicBeatState
 			if(OptionsState.onPlayState)
 			{
 				if(ClientPrefs.data.pauseMusic != 'None')
-					FunkinSound.playMusic(Paths.sanitize(ClientPrefs.data.pauseMusic), {persist: true, overrideExisting: true});
+					FunkinSound.playMusic(Paths.music(Paths.sanitize(ClientPrefs.data.pauseMusic)));
 				else
 					FlxG.sound.music.volume = 0;
 			}
-			else FunkinSound.playMusic("freakyMenu", {persist: true, overrideExisting: true});
+			else FunkinSound.playMusic(Paths.music("freakyMenu"));
 			FlxG.mouse.visible = false;
 		}
 

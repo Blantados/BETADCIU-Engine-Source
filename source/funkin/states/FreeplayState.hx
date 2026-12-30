@@ -110,12 +110,8 @@ class FreeplayState extends MusicBeatState
 	{
 		FunkinAssets.cache.clearStoredMemory();
 
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing || FlxG.sound.music.volume == 0 || MainMenuState.mainMusic) {
-			FunkinSound.playMusic('songSelect', {overrideExisting: true, persist: true});
-			FlxG.sound.music.volume = 1;
-			MainMenuState.mainMusic = false;
-		}
-		
+		if (FlxG.sound.music == null) FunkinSound.playMusic(Paths.music("freakyMenu"));
+
 		PlayState.isStoryMode = false;
 		WeekData.reloadWeekFiles(false);
 
@@ -297,7 +293,7 @@ class FreeplayState extends MusicBeatState
 
 				if(FlxG.mouse.wheel != 0)
 				{
-					FunkinSound.playOnce('scrollMenu', 0.2);
+					FunkinSound.play(Paths.sound('scrollMenu'), 0.2);
 					changeSelection(-shiftMult * FlxG.mouse.wheel, false);
 				}
 				}
@@ -329,14 +325,14 @@ class FreeplayState extends MusicBeatState
 				player.playingMusic = false;
 				player.switchPlayMusic();
 
-				FunkinSound.playMusic('songSelect', {overrideExisting: true, startingVolume: 0, persist: true});
-				FlxTween.tween(FlxG.sound.music, {volume: 1}, 1);
+				loadSongPreview();
 			}
 			else 
 			{
 				persistentUpdate = false;
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				fadeDots(false);
+				stopSongPreview();
 				MusicBeatState.switchState(new MainMenuState());
 			}
 		}
@@ -350,6 +346,7 @@ class FreeplayState extends MusicBeatState
 		{
 			if(instPlaying != curSelected && !player.playingMusic)
 			{
+				stopSongPreview();
 				destroyFreeplayVocals();
 				FlxG.sound.music.volume = 0;
 
@@ -407,7 +404,7 @@ class FreeplayState extends MusicBeatState
 					}
 				}
 
-				FunkinSound.playMusic(PlayState.SONG.song, {startingVolume: 0.8, overrideExisting: true, pathsFunction: INST});
+				FunkinSound.playMusic(Paths.inst(PlayState.SONG.song), 0.8);
 				FlxG.sound.music.pause();
 				instPlaying = curSelected;
 
@@ -432,7 +429,7 @@ class FreeplayState extends MusicBeatState
 		{
 			persistentUpdate = false;
 			openSubState(new ResetScoreSubState(songs[curSelected].songName, curDifficulty, songs[curSelected].songCharacter));
-			FunkinSound.playOnce('scrollMenu');
+			FunkinSound.play(Paths.sound('scrollMenu'));
 		}
 
 		updateTexts(elapsed);
@@ -519,7 +516,7 @@ class FreeplayState extends MusicBeatState
 		missingText.visible = true;
 		missingTextBG.visible = true;
 
-		var errorSound:FlxSound = FunkinSound.playOnce('confirmMenu', FlxG.sound.volume - 0.4);
+		var errorSound:FlxSound = FunkinSound.play(Paths.sound('confirmMenu'), FlxG.sound.volume - 0.4);
 		var musicLength:Float = errorSound.length;
 
 		if (item.songText.text != songs[curSelected].songName)
@@ -670,7 +667,7 @@ class FreeplayState extends MusicBeatState
 		_updateSongLastDifficulty();
 
 		if(playSound) 
-			FunkinSound.playOnce('scrollMenu', 0.4);
+			FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 
 		for (item in grpSongs.members)
 			if (item != null) item.selected = (item.targetY == curSelected);
@@ -702,6 +699,7 @@ class FreeplayState extends MusicBeatState
 
 		changeDiff();
 		_updateSongLastDifficulty();
+		loadSongPreview();
 	}
 
 	function updateOSTName(forceAnimation:Bool = false):Void
@@ -756,7 +754,7 @@ class FreeplayState extends MusicBeatState
 
 		var confirmSound:FlxSound = null;
 		if (accepted) {
-			confirmSound = FunkinSound.playOnce('confirmMenu');
+			confirmSound = FunkinSound.play(Paths.sound('confirmMenu'));
 			dj.confirm();
 		}
 
@@ -791,6 +789,7 @@ class FreeplayState extends MusicBeatState
 							PlayState.storyDifficulty = curDifficulty;
 
 							trace('CURRENT WEEK: ' + WeekData.getWeekFileName());
+							stopSongPreview(false);
 							loadPlayState();
 						});
 					}
@@ -965,8 +964,28 @@ class FreeplayState extends MusicBeatState
 		PlayState.isBonus = (currentTab == 2);
 	}
 
+	function loadSongPreview():Void {
+		var path:String = Paths.getPath('songs/${Paths.sanitize(songs[curSelected].songName)}/Inst.ogg', null, true);
+		if (!sys.FileSystem.exists(path)) path = 'assets/songs/${Paths.sanitize(songs[curSelected].songName)}/Inst.ogg';
+
+		if (!sys.FileSystem.exists(path))
+		{
+			trace("Couldn't find Inst: " + path);
+			// stopSongPreview();
+			return;
+		}
+
+		FunkinSound.playPreview(path, 0.7, 0.3, () -> FlxG.sound.music?.pause());
+	}
+
+	function stopSongPreview(returnMenu:Bool = true):Void {
+		FunkinSound.stopPreview();
+		if (returnMenu) FlxG.sound.music?.resume();
+	}
+
 	override function destroy():Void
 	{
+		FunkinSound.stopPreview();
 		super.destroy();
 
 		FlxG.autoPause = ClientPrefs.data.autoPause;

@@ -193,13 +193,13 @@ class PauseSubState extends MusicBeatSubstate
 			case 'Skip Time':
 				if (controls.UI_LEFT_P)
 				{
-					FunkinSound.playOnce('scrollMenu', 0.4);
+					FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 					curTime -= 1000;
 					holdTime = 0;
 				}
 				if (controls.UI_RIGHT_P)
 				{
-					FunkinSound.playOnce('scrollMenu', 0.4);
+					FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 					curTime += 1000;
 					holdTime = 0;
 				}
@@ -249,7 +249,7 @@ class PauseSubState extends MusicBeatSubstate
 					missingText.screenCenter(Y);
 					missingText.visible = true;
 					missingTextBG.visible = true;
-					FunkinSound.playOnce('cancelMenu');
+					FunkinSound.play(Paths.sound('cancelMenu'));
 
 					super.update(elapsed);
 					return;
@@ -311,7 +311,7 @@ class PauseSubState extends MusicBeatSubstate
 					MusicBeatState.switchState(new OptionsState());
 					if(ClientPrefs.data.pauseMusic != 'None')
 					{
-						FunkinSound.playMusic(Paths.sanitize(ClientPrefs.data.pauseMusic), {startingVolume: pauseMusic.volume, persist: true, loop:true});
+						FunkinSound.playMusic(Paths.music(Paths.sanitize(ClientPrefs.data.pauseMusic)), pauseMusic.volume);
 						FlxTween.tween(FlxG.sound.music, {volume: 1}, 0.8);
 						FlxG.sound.music.time = pauseMusic.time;
 					}
@@ -392,7 +392,7 @@ class PauseSubState extends MusicBeatSubstate
 		}
 		missingText.visible = false;
 		missingTextBG.visible = false;
-		FunkinSound.playOnce('scrollMenu', 0.4);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 	}
 
 	function regenMenu():Void {

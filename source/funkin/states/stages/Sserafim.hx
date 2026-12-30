@@ -228,7 +228,7 @@ class Sserafim extends BaseStage
                 {
                     // play second kick anim + reset her idle back to normal
                     yunjin.playAnimation('kick2', true, false);
-                    FunkinSound.playOnce(Paths.sound('doorKick2'), 1.0);
+                    FunkinSound.play(Paths.sound('doorKick2'), 1.0);
                     yunjin.danceEvery = 1;
 
                     HapticUtil.vibrate(0, 0.2, 0.8, 0);
@@ -265,7 +265,7 @@ class Sserafim extends BaseStage
                 {
                     // play first kick anim
                     yunjin.playAnimation('kick1', true, false);
-                    //FunkinSound.playOnce(Paths.sound('doorKick1'), 1.0);
+                    //FunkinSound.play(Paths.sound('doorKick1'), 1.0);
 
                     HapticUtil.vibrate(0, 0.2, 0.4, 0);
                 }

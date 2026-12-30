@@ -140,7 +140,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		if (controls.BACK) {
 			close();
-			FunkinSound.playOnce('cancelMenu');
+			FunkinSound.play(Paths.sound('cancelMenu'));
 		}
 
 		if(nextAccept <= 0)
@@ -150,7 +150,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				case BOOL:
 					if(controls.ACCEPT)
 					{
-						FunkinSound.playOnce('scrollMenu');
+						FunkinSound.play(Paths.sound('scrollMenu'));
 						curOption.setValue((curOption.getValue() == true) ? false : true);
 						curOption.change();
 						reloadCheckboxes();
@@ -177,7 +177,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 						bindingKey = true;
 						holdingEsc = 0;
 						ClientPrefs.toggleVolumeKeys(false);
-						FunkinSound.playOnce('scrollMenu');
+						FunkinSound.play(Paths.sound('scrollMenu'));
 					}
 
 				default:
@@ -228,7 +228,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 								}
 								updateTextFrom(curOption);
 								curOption.change();
-								FunkinSound.playOnce('scrollMenu');
+								FunkinSound.play(Paths.sound('scrollMenu'));
 							}
 							else if(curOption.type != STRING)
 							{
@@ -256,7 +256,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					}
 					else if(controls.UI_LEFT_R || controls.UI_RIGHT_R)
 					{
-						if(holdTime > 0.5) FunkinSound.playOnce('scrollMenu');
+						if(holdTime > 0.5) FunkinSound.play(Paths.sound('scrollMenu'));
 						holdTime = 0;
 					}
 			}
@@ -279,7 +279,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					updateBind(leOption);
 				}
 				leOption.change();
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				reloadCheckboxes();
 			}
 		}
@@ -296,7 +296,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 			holdingEsc += elapsed;
 			if(holdingEsc > 0.5)
 			{
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				closeBinding();
 			}
 		}
@@ -308,7 +308,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 				if (!controls.controllerMode) curOption.keys.keyboard = NONE;
 				else curOption.keys.gamepad = NONE;
 				updateBind(!controls.controllerMode ? InputFormatter.getKeyName(NONE) : InputFormatter.getGamepadName(NONE));
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				closeBinding();
 			}
 		}
@@ -385,7 +385,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 					key = InputFormatter.getGamepadName(FlxGamepadInputID.fromString(curOption.keys.gamepad));
 				}
 				updateBind(key);
-				FunkinSound.playOnce('confirmMenu');
+				FunkinSound.play(Paths.sound('confirmMenu'));
 				closeBinding();
 			}
 		}
@@ -496,7 +496,7 @@ class BaseOptionsMenu extends MusicBeatSubstate
 		descBox.updateHitbox();
 
 		curOption = optionsArray[curSelected]; //shorter lol
-		FunkinSound.playOnce('scrollMenu');
+		FunkinSound.play(Paths.sound('scrollMenu'));
 	}
 
 	function reloadCheckboxes()

@@ -205,7 +205,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 	function onChangePauseMusic()
 	{
 		if(ClientPrefs.data.pauseMusic == 'None') FlxG.sound.music.volume = 0;
-		else FunkinSound.playMusic(Paths.sanitize(ClientPrefs.data.pauseMusic), {overrideExisting: true, persist: true});
+		else FunkinSound.playMusic(Paths.music(Paths.sanitize(ClientPrefs.data.pauseMusic)));
 
 		changedMusic = true;
 	}
@@ -255,7 +255,7 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 
 	override function destroy()
 	{
-		if(changedMusic && !OptionsState.onPlayState) FunkinSound.playMusic('freakyMenu', {});
+		if(changedMusic && !OptionsState.onPlayState) FunkinSound.playMusic(Paths.music('freakyMenu'));
 		NoteRGBShader.globalRgbShaders = [];
 		super.destroy();
 	}

@@ -721,7 +721,7 @@ class WeekEditorFreeplayState extends MusicBeatState implements PsychUIEventHand
 	}
 
 	function changeSelection(change:Int = 0) {
-		FunkinSound.playOnce('scrollMenu', 0.4);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 
 		curSelected = FlxMath.wrap(curSelected + change, 0, weekFile.songs.length - 1);
 		for (num => item in grpSongs.members)

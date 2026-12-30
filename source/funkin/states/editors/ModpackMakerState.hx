@@ -295,7 +295,7 @@ class ModpackMakerState extends MusicBeatState {
         ModpackAssetRegistry.instance.processAll(swagDirectory, modpackNameInput.text);
         createWeekFile();
 
-        FunkinSound.playOnce('confirmMenu');
+        FunkinSound.play(Paths.sound('confirmMenu'));
         showToast("Modpack created successfully!");
     }
 
@@ -994,7 +994,7 @@ class ModpackMakerState extends MusicBeatState {
             unzip(localZipPath, Paths.mods());
             FileSystem.deleteFile(localZipPath);
 
-            FunkinSound.playOnce('confirmMenu');
+            FunkinSound.play(Paths.sound('confirmMenu'));
             showToast("Zipped modpack downloaded and extracted!");
             reloadSetupOptions();
         } catch (e:Dynamic) {

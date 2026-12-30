@@ -78,7 +78,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 		FunkinAssets.cache.clearUnusedMemory();
 		FunkinAssets.cache.clearStoredMemory();
 	
-		FunkinSound.playMusic("kawaruLofi", {overrideExisting: true, persist:true});
+		FunkinSound.playMusic(Paths.music("kawaruLofi"));
 		// FlxG.sound.music.stop();
 		// FlxG.sound.playMusic(Paths.music('kawaruLofi'), 0.7);
 		camEditor = new FunkinCamera();
@@ -452,7 +452,7 @@ class CharacterEditorState extends MusicBeatState implements PsychUIEventHandler
 			else
 			{
 				reloadCharacterDropDown();
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 			}
 		});
 		reloadCharacterDropDown();

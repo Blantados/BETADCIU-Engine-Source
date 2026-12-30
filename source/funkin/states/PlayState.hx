@@ -190,9 +190,9 @@ class PlayState extends MusicBeatState
 	public var spawnTime:Float = 2000;
 	public static var holdSubdivisions:Int = 1;
 
-	public var inst:FunkinSound;
-	public var vocals:FunkinSound;
-	public var opponentVocals:FunkinSound;
+	public var inst:FlxSoundEx;
+	public var vocals:FlxSoundEx;
+	public var opponentVocals:FlxSoundEx;
 
 	// public var dad:Character = null;
 	// public var gf:Character = null;
@@ -530,8 +530,10 @@ class PlayState extends MusicBeatState
 		}
 
 		generateSong();
+		inst.muted = vocals.muted = opponentVocals.muted = true;
 		PreloadUtil.grabStuffToPreload();
 		PreloadUtil.preload();
+		inst.muted = vocals.muted = opponentVocals.muted = false;
 
 		noteGroup.add(grpNoteSplashes);
 
@@ -1169,19 +1171,19 @@ class PlayState extends MusicBeatState
 					{
 						case 0:
 							countdownOnYourMarks = new FlxSprite().loadGraphic(Paths.image("notes/noStrums")); // in case someone really uses this i can add a thing to customize this later -- ryiuu
-							FunkinSound.playOnce(introSoundsPrefix + 'intro3' + introSoundsSuffix, 0.6);
+							FunkinSound.play(Paths.sound(introSoundsPrefix + 'intro3' + introSoundsSuffix), 0.6);
 							tick = THREE;
 						case 1:
 							countdownReady = createCountdownSprite(introAlts[0], antialias, isCustomCountdown);
-							FunkinSound.playOnce(introSoundsPrefix + 'intro2' + introSoundsSuffix, 0.6);
+							FunkinSound.play(Paths.sound(introSoundsPrefix + 'intro2' + introSoundsSuffix), 0.6);
 							tick = TWO;
 						case 2:
 							countdownSet = createCountdownSprite(introAlts[1], antialias, isCustomCountdown);
-							FunkinSound.playOnce(introSoundsPrefix + 'intro1' + introSoundsSuffix, 0.6);
+							FunkinSound.play(Paths.sound(introSoundsPrefix + 'intro1' + introSoundsSuffix), 0.6);
 							tick = ONE;
 						case 3:
 							countdownGo = createCountdownSprite(introAlts[2], antialias, isCustomCountdown);
-							FunkinSound.playOnce(introSoundsPrefix + 'introGo' + introSoundsSuffix, 0.6);
+							FunkinSound.play(Paths.sound(introSoundsPrefix + 'introGo' + introSoundsSuffix), 0.6);
 							tick = GO;
 						case 4:
 							tick = START;
@@ -1483,8 +1485,8 @@ class PlayState extends MusicBeatState
 
 		curSong = songData.song;
 
-		vocals = new FunkinSound();
-		opponentVocals = new FunkinSound();
+		vocals = new FlxSoundEx();
+		opponentVocals = new FlxSoundEx();
 		try
 		{
 			if (songData.needsVoices)
@@ -1536,11 +1538,12 @@ class PlayState extends MusicBeatState
 		FlxG.sound.list.add(vocals);
 		FlxG.sound.list.add(opponentVocals);
 
-		inst = new FunkinSound();
+		inst = new FlxSoundEx();
 		try
 		{
 			// inst.loadEmbedded(Paths.inst(songData.song));
-			inst = FunkinSound.load(Paths.inst(songData.song), 1, false, false, false, true);
+			inst = FunkinSound.load(Paths.inst(songData.song));
+			inst.persist = true;
 		}
 		catch (e:Dynamic) {}
 		// FlxG.sound.list.add(inst); // load() already adds it to the list
@@ -2733,7 +2736,7 @@ class PlayState extends MusicBeatState
 
 			case 'Play Sound':
 				if(flValue2 == null) flValue2 = 1;
-				FunkinSound.playOnce(value1, flValue2);
+				FunkinSound.play(Paths.sound(value1), flValue2);
 			case "Change Stage":
 				if (value1 != null && value1 != "") {
 					callOnScripts('onStageChange', [value1]);
@@ -3525,7 +3528,7 @@ class PlayState extends MusicBeatState
 		else if (!startingSong) dType = PlayState.SONG.notes[curSection].dType;
 
 		noteMissCommon(direction);
-		FunkinSound.playOnce('missnote${FlxG.random.int(1, 3)}', FlxG.random.float(0.1, 0.2));
+		FunkinSound.play(Paths.sound('missnote${FlxG.random.int(1, 3)}'), FlxG.random.float(0.1, 0.2));
 		hardCodedStage?.noteMissPress(direction);
 		callOnScripts('noteMissPress', [direction, dType]);
 	}
@@ -3646,7 +3649,7 @@ class PlayState extends MusicBeatState
 			if (songName != 'tutorial') camZooming = true;
 		} else {
 			note.wasGoodHit = true;
-			if (note.hitsoundVolume > 0 && !note.hitsoundDisabled) FunkinSound.playOnce(note.hitsound, note.hitsoundVolume);
+			if (note.hitsoundVolume > 0 && !note.hitsoundDisabled) FunkinSound.play(note.hitsound, note.hitsoundVolume);
 		}
 
 		if (!causesMiss) {

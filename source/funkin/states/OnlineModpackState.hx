@@ -112,7 +112,7 @@ class OnlineModpackState extends MusicBeatState
 			item.alpha = 0.6;
 			if (item.targetY == 0) item.alpha = 1;
 		}
-		FunkinSound.playOnce('scrollMenu');
+		FunkinSound.play(Paths.sound('scrollMenu'));
 	}
 
 	function downloadModpack(zipName:String)
@@ -135,7 +135,7 @@ class OnlineModpackState extends MusicBeatState
 					FileSystem.deleteFile(localZipPath);
 					
 					loadingText.text = "Download Complete!";
-					FunkinSound.playOnce('confirmMenu');
+					FunkinSound.play(Paths.sound('confirmMenu'));
 					
 					haxe.Timer.delay(function() {
 						isDownloading = false;

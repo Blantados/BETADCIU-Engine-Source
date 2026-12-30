@@ -154,7 +154,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 		{
 			close();
 			ClientPrefs.saveSettings();
-			FunkinSound.playOnce('cancelMenu');
+			FunkinSound.play(Paths.sound('cancelMenu'));
 		}
 
 		if(nextAccept <= 0)
@@ -164,7 +164,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 			{
 				if(controls.ACCEPT)
 				{
-					FunkinSound.playOnce('scrollMenu');
+					FunkinSound.play(Paths.sound('scrollMenu'));
 					curOption.setValue((curOption.getValue() == true) ? false : true);
 					curOption.change();
 					reloadCheckboxes();
@@ -241,7 +241,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 							}
 							updateTextFrom(curOption);
 							curOption.change();
-							FunkinSound.playOnce('scrollMenu');
+							FunkinSound.play(Paths.sound('scrollMenu'));
 						}
 						else if(curOption.type != STRING)
 						{
@@ -295,7 +295,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 					}
 					leOption.change();
 				}
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				reloadCheckboxes();
 			}
 		}
@@ -317,7 +317,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 	function clearHold()
 	{
 		if(holdTime > 0.5)
-			FunkinSound.playOnce('scrollMenu');
+			FunkinSound.play(Paths.sound('scrollMenu'));
 
 		holdTime = 0;
 	}
@@ -338,7 +338,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 			if(text.ID == curSelected)
 				text.alpha = 1;
 		}
-		FunkinSound.playOnce('scrollMenu');
+		FunkinSound.play(Paths.sound('scrollMenu'));
 	}
 
 	function reloadCheckboxes() {

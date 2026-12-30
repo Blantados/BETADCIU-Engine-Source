@@ -28,7 +28,7 @@ class CrashHandler
 	static function onUncaughtError(event:UncaughtErrorEvent)
 	{
 		FlxTransitionableState.skipNextTransIn = FlxTransitionableState.skipNextTransOut = true;
-        FlxG.sound.music.stop();
+        FlxG.sound.music?.stop();
 		
 		var curFlxState:String = 'N/A';
 		

@@ -18,7 +18,6 @@ class MainMenuState extends MusicBeatState
 	public static var betadciuEngineVersion:String = "1.3.0"; // This is also used for Discord RPC
 	public static var curSelected:Int = 0;
 	public static var curColumn:MainMenuColumn = CENTER;
-	public static var mainMusic = true;
 	var allowMouse:Bool = true; //Turn this off to block mouse movement in menus
 
 	var menuItems:FlxTypedGroup<FlxSprite>;
@@ -56,10 +55,7 @@ class MainMenuState extends MusicBeatState
 		DiscordClient.changePresence("In the Menus", null);
 		#end
 
-		if (FlxG.sound.music == null || !FlxG.sound.music.playing || !mainMusic) {
-			FunkinSound.playMusic('freakyMenu', { startingVolume: 0.7, overrideExisting: true, persist: true });
-			mainMusic = true;
-		}
+		if (FlxG.sound.music == null) FunkinSound.playMusic(Paths.music("freakyMenu"));
 
 		persistentUpdate = persistentDraw = true;
 
@@ -296,13 +292,13 @@ class MainMenuState extends MusicBeatState
 			{
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new TitleState());
 			}
 
 			if (controls.ACCEPT && !FlxG.keys.pressed.ALT || (FlxG.mouse.justPressed && allowMouse))
 			{
-				FunkinSound.playOnce('confirmMenu');
+				FunkinSound.play(Paths.sound('confirmMenu'));
 				selectedSomethin = true;
 				FlxG.mouse.visible = false;
 
@@ -406,7 +402,7 @@ class MainMenuState extends MusicBeatState
 	{
 		if(change != 0) curColumn = CENTER;
 		curSelected = FlxMath.wrap(curSelected + change, 0, optionShit.length - 1);
-		FunkinSound.playOnce('scrollMenu');
+		FunkinSound.play(Paths.sound('scrollMenu'));
 
 		for (item in menuItems)
 		{

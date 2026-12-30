@@ -94,7 +94,7 @@ class OptionsState extends MusicBeatState
 
 		if (controls.BACK)
 		{
-			FunkinSound.playOnce('cancelMenu');
+			FunkinSound.play(Paths.sound('cancelMenu'));
 			if(onPlayState)
 			{
 				StageData.loadDirectory(PlayState.SONG);
@@ -123,7 +123,7 @@ class OptionsState extends MusicBeatState
 				selectorRight.y = item.y;
 			}
 		}
-		FunkinSound.playOnce('scrollMenu');
+		FunkinSound.play(Paths.sound('scrollMenu'));
 	}
 
 	override function destroy()

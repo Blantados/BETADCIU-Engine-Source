@@ -128,7 +128,7 @@ class ModsMenuState extends MusicBeatState
 			}
 			updateModDisplayData();
 			checkToggleButtons();
-			FunkinSound.playOnce('scrollMenu', 0.6);
+			FunkinSound.play(Paths.sound('scrollMenu'), 0.6);
 		});
 		buttonEnableAll.bg.color = FlxColor.GREEN;
 		buttonEnableAll.focusChangeCallback = function(focus:Bool) if(!focus) buttonEnableAll.bg.color = FlxColor.GREEN;
@@ -148,7 +148,7 @@ class ModsMenuState extends MusicBeatState
 			}
 			updateModDisplayData();
 			checkToggleButtons();
-			FunkinSound.playOnce('scrollMenu', 0.6);
+			FunkinSound.play(Paths.sound('scrollMenu'), 0.6);
 		});
 		buttonDisableAll.bg.color = 0xFFFF6666;
 		buttonDisableAll.focusChangeCallback = function(focus:Bool) if(!focus) buttonDisableAll.bg.color = 0xFFFF6666;
@@ -280,7 +280,7 @@ class ModsMenuState extends MusicBeatState
 			if(curMod.mustRestart) waitingToRestart = true;
 			updateModDisplayData();
 			checkToggleButtons();
-			FunkinSound.playOnce('scrollMenu', 0.6);
+			FunkinSound.play(Paths.sound('scrollMenu'), 0.6);
 		}, 54, 54);
 		button.icon.animation.add('icon', [4]);
 		button.icon.animation.play('icon', true);
@@ -319,7 +319,7 @@ class ModsMenuState extends MusicBeatState
 		{
 			saveTxt();
 
-			FunkinSound.playOnce('cancelMenu');
+			FunkinSound.play(Paths.sound('cancelMenu'));
 			if(waitingToRestart)
 			{
 				//MusicBeatState.switchState(new TitleState());
@@ -597,7 +597,7 @@ class ModsMenuState extends MusicBeatState
 			bgButtons.alpha = 0.8;
 		}
 
-		FunkinSound.playOnce('scrollMenu', 0.6);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.6);
 	}
 
 	function getButton()
@@ -663,7 +663,7 @@ class ModsMenuState extends MusicBeatState
 		holdingElapsed = 0;
 		gottaClickAgain = true;
 		updateModDisplayData();
-		FunkinSound.playOnce('scrollMenu', 0.6);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.6);
 		
 		if(hoveringOnMods)
 		{
@@ -766,7 +766,7 @@ class ModsMenuState extends MusicBeatState
 			var curMod:ModItem = modsGroup.members[curSelectedMod];
 			if(curMod != null) curMod.selectBg.visible = false;
 		}
-		FunkinSound.playOnce('scrollMenu', 0.6);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.6);
 	}
 
 	function checkToggleButtons()

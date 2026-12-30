@@ -118,7 +118,7 @@ class TitleState extends MusicBeatState
 	function startIntro()
 	{
 		persistentUpdate = true;
-		FunkinSound.playMusic('freakyMenu', { startingVolume: !initialized ? 0 : 0.7, overrideExisting: true, persist: true });
+		FunkinSound.playMusic(Paths.music('freakyMenu'), !initialized ? 0 : 0.7);
 
 		loadJsonData();
 		Conductor.bpm = musicBPM;
@@ -324,7 +324,7 @@ class TitleState extends MusicBeatState
 				if(titleText != null) titleText.animation.play('press');
 
 				FlxG.camera.flash(ClientPrefs.data.flashing ? FlxColor.WHITE : 0x4CFFFFFF, 1);
-				FunkinSound.playOnce('confirmMenu', 0.7);
+				FunkinSound.play(Paths.sound('confirmMenu'), 0.7);
 
 				transitioning = true;
 				// FlxG.sound.music.stop();

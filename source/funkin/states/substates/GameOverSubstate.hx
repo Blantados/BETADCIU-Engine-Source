@@ -69,7 +69,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		boyfriend.skipDance = true;
 		add(boyfriend);
 
-		FunkinSound.playOnce(deathSoundName);
+		FunkinSound.play(Paths.sound(deathSoundName));
 		FlxG.camera.scroll.set();
 		FlxG.camera.target = null;
 
@@ -83,7 +83,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		
 		PlayState.instance.setOnScripts('inGameOver', true);
 		PlayState.instance.callOnScripts('onGameOverStart', []);
-		FunkinSound.playMusic(loopSoundName, {persist: true}); // 'persist: true' bcuz the game crashes after a game over if you use it on false
+		FunkinSound.playMusic(Paths.music(loopSoundName));
 		FlxG.sound.music.pause(); // 'FunkinSound' doesn't have a parameter to "start paused"
 
 		if(characterName == 'pico-dead')
@@ -182,9 +182,9 @@ class GameOverSubstate extends MusicBeatSubstate
 						//if(!ClientPrefs.cursing) exclude = [1, 3, 8, 13, 17, 21];
 	
 						// probably should remove this, since almost all the base game stuff is becoming soft coded, but i'll keep it here for now
-						FunkinSound.playOnce('jeffGameover/jeffGameover-' + FlxG.random.int(1, 25, exclude), 1, function() {
-							if (!isEnding) FlxG.sound.music.fadeIn(0.2, 1, 4);
-						});
+						// FunkinSound.play('jeffGameover/jeffGameover-' + FlxG.random.int(1, 25, exclude), 1, function() {
+						// 	if (!isEnding) FlxG.sound.music.fadeIn(0.2, 1, 4);
+						// });
 					default:
 						coolStartDeath();
 				}
@@ -219,7 +219,7 @@ class GameOverSubstate extends MusicBeatSubstate
 				overlay.offset.set(overlayConfirmOffsets.x, overlayConfirmOffsets.y);
 			}
 			FlxG.sound.music.stop();
-			FunkinSound.playOnce(endSoundName, 1, null, null, false, "music");
+			FunkinSound.play(Paths.music(endSoundName));
 			new FlxTimer().start(0.7, function(tmr:FlxTimer) { FlxG.camera.fade(FlxColor.BLACK, 2, false, function() { MusicBeatState.resetState(); }); });
 			PlayState.instance.callOnScripts('onGameOverConfirm', [true]);
 		}

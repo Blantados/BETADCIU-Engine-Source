@@ -185,7 +185,7 @@ class CreditsState extends MusicBeatState
 			}
 			if (controls.BACK)
 			{
-				FunkinSound.playOnce('cancelMenu');
+				FunkinSound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new MainMenuState());
 				quitting = true;
 			}
@@ -214,7 +214,7 @@ class CreditsState extends MusicBeatState
 	var moveTween:FlxTween = null;
 	function changeSelection(change:Int = 0)
 	{
-		FunkinSound.playOnce('scrollMenu', 0.4);
+		FunkinSound.play(Paths.sound('scrollMenu'), 0.4);
 		do
 		{
 			curSelected = FlxMath.wrap(curSelected + change, 0, creditsStuff.length - 1);

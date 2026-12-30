@@ -116,7 +116,7 @@ class DJBoyfriend extends FunkinSprite
 
     this.anim.callback = function(name:String, number:Int, index:Int) {
       if (name == "Boyfriend DJ watching tv OG") {
-        if (number == 80) // FunkinSound.playOnce(Paths.sound('remote_click));
+        if (number == 80) // FunkinSound.play(Paths.sound('remote_click));
         if (number == 85) runTvLogic();
       }
     };
@@ -140,12 +140,12 @@ class DJBoyfriend extends FunkinSprite
   public function runTvLogic() {
     /*if (cartoonSnd == null) {
       // tv is OFF, but getting turned on
-      FunkinSound.playOnce(Paths.sound('tv_on'), 1.0, function() {
+      FunkinSound.play(Paths.sound('tv_on'), 1.0, function() {
         loadCartoon();
       });
     } else {
       // plays it smidge after the click
-      FunkinSound.playOnce(Paths.sound('channel_switch'), 1.0, function() {
+      FunkinSound.play(Paths.sound('channel_switch'), 1.0, function() {
         cartoonSnd.destroy();
         loadCartoon();
       });

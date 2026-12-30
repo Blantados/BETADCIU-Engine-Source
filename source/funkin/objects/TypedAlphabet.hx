@@ -36,7 +36,7 @@ class TypedAlphabet extends Alphabet
 				showCharacterUpTo(_curLetter + 1);
 				if(!playedSound && sound != '' && (delay > 0.025 || _curLetter % 2 == 0))
 				{
-					FunkinSound.playOnce(sound, volume);
+					FunkinSound.play(Paths.sound(sound), volume);
 				}
 				playedSound = true;
 
@@ -83,7 +83,7 @@ class TypedAlphabet extends Alphabet
 		if(finishedText) return;
 
 		showCharacterUpTo(letters.length - 1);
-		if(sound != '') FunkinSound.playOnce(sound, volume);
+		if(sound != '') FunkinSound.play(Paths.sound(sound), volume);
 		finishedText = true;
 		
 		if(onFinish != null) onFinish();
