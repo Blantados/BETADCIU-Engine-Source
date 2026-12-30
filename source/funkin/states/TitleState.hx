@@ -65,6 +65,7 @@ class TitleState extends MusicBeatState
 
 		if(!initialized) {
 			ClientPrefs.loadPrefs();
+			funkin.backend.plugins.FullScreenPlugin.init();
 			AlphaCharacter.loadAlphabetData();
 		}
 
