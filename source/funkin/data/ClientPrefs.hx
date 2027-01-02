@@ -184,6 +184,17 @@ class ClientPrefs {
 	public static function loadPrefs() {
 		#if ACHIEVEMENTS_ALLOWED Achievements.load(); #end
 
+		for (key in Reflect.fields(data)) {
+			if (key == 'gameplaySettings' || !Reflect.hasField(FlxG.save.data, key))
+				continue;
+
+			var saved:Dynamic = Reflect.field(FlxG.save.data, key);
+			if (checkValid(Reflect.field(data, key), saved))
+				Reflect.setField(data, key, saved);
+			// else
+			// 	trace('setting $key is fucked, using the default');
+		}
+
 		for (key in Reflect.fields(data))
 			if (key != 'gameplaySettings' && Reflect.hasField(FlxG.save.data, key))
 				Reflect.setField(data, key, Reflect.field(FlxG.save.data, key));
@@ -268,6 +279,7 @@ class ClientPrefs {
 		TitleState.volumeUpKeys = keyBinds.get('volume_up').copy();
 		toggleVolumeKeys(true);
 	}
+
 	public static function toggleVolumeKeys(?turnOn:Bool = true)
 	{
 		final emptyArray = [];
@@ -275,4 +287,17 @@ class ClientPrefs {
 		FlxG.sound.volumeDownKeys = turnOn ? TitleState.volumeDownKeys : emptyArray;
 		FlxG.sound.volumeUpKeys = turnOn ? TitleState.volumeUpKeys : emptyArray;
 	}
+
+	static function checkValid(defaultVal:Dynamic, savedVal:Dynamic):Bool
+	{
+		if (savedVal == null) return false;
+
+		return switch (Type.typeof(defaultVal))
+		{
+			case TInt | TFloat: Std.isOfType(savedVal, Float) && Math.isFinite(savedVal);
+			case TBool: Std.isOfType(savedVal, Bool);
+			case TClass(freddyFazbear): Std.isOfType(savedVal, freddyFazbear); // String, Array, Map
+			default: true;
+		}
+}
 }
